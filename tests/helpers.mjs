@@ -1,6 +1,6 @@
 import {spawn} from 'node:child_process';import {DatabaseSync} from 'node:sqlite';import {mkdirSync} from 'node:fs';import {pbkdf2Sync} from 'node:crypto';import {join} from 'node:path';
 export const wait=ms=>new Promise(r=>setTimeout(r,ms));
-export function launch(command,args,env){const p=spawn(command,args,{env:{...process.env,MOC_OPEN_BROWSER:'0',...env},stdio:['ignore','pipe','pipe']});p.log='';for(const s of [p.stdout,p.stderr])s.on('data',d=>p.log+=d);p.done=new Promise(r=>p.on('exit',r));
+export function launch(command,args,env){const p=spawn(command,args,{env:{...process.env,MOC_OPEN_BROWSER:'0',MOC_CONSOLE:'1',...env},stdio:['ignore','pipe','pipe']});p.log='';for(const s of [p.stdout,p.stderr])s.on('data',d=>p.log+=d);p.done=new Promise(r=>p.on('exit',r));
  p.until=async(re,ms=25000)=>{const end=Date.now()+ms;while(!re.test(p.log)){if(p.exitCode!==null||Date.now()>end){await wait(200);if(re.test(p.log))break;throw Error('Not seen '+re+' (exit '+p.exitCode+'):\n'+p.log)}await wait(40)}};
  p.stop=async()=>{if(p.exitCode===null&&p.signalCode===null)p.kill();await p.done;await wait(300)};return p}
 export const PASSWORD='OwnerOnly-2026';

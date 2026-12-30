@@ -23,22 +23,33 @@ async function portTaken(){
 const server=createServer(handle);
 // When the port is taken this never resolves; portTaken() ends the process.
 await new Promise((done,fail)=>{server.once('error',e=>e.code==='EADDRINUSE'?portTaken():fail(e));server.listen(port,'0.0.0.0',done)});
-const {GET,POST,authorizeAdmin,hasOpenOrders}=await import('./api.mjs');
+const {GET,POST,authorizeAdmin,hasOpenOrders,isThisMachine}=await import('./api.mjs');
 await snapshot();setInterval(()=>snapshot().catch(e=>console.error('Khong sao luu duoc:',e.message)),3600000).unref();
 const {createUpdater}=await import('./updater.mjs');const update=createUpdater({root:resolve(process.env.MOC_INSTALL_ROOT||here),currentVersion,authorizeAdmin,hasOpenOrders,backup:()=>snapshot(true),onRestart:()=>process.send?.({type:'restart'})});
-app={GET,POST,update};
+// Phones cannot reach virtual adapters (WSL, Hyper-V, VPN tools...) or self-assigned 169.254.x.x addresses; show those only if nothing else exists.
+const VIRTUAL=/vEthernet|WSL|Hyper-V|VirtualBox|VMware|docker|^br-|^veth|^virbr/i;
+const urls=()=>{try{const all=Object.entries(networkInterfaces()).flatMap(([name,list])=>(list||[]).filter(n=>n.family==='IPv4'&&!n.internal).map(n=>({name,address:n.address}))),real=all.filter(n=>!VIRTUAL.test(n.name)&&!n.address.startsWith('169.254.'));return (real.length?real:all).map(n=>'http://'+n.address+':'+port)}catch{return []}};
+async function host(request){
+ const json=(x,status=200)=>Response.json(x,{status,headers:{'Cache-Control':'no-store'}});
+ if(!await authorizeAdmin(request))return json({error:'Chỉ chủ quán được dùng chức năng này'},403);
+ if(request.method==='GET')return json({urls:urls()});
+ const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)return json({error:'Nguồn yêu cầu không hợp lệ'},403);
+ if((await request.json().catch(()=>({}))).action!=='stop')return json({error:'Thao tác không hỗ trợ'},400);
+ console.log('Chủ quán đã tắt phần mềm.');setTimeout(()=>process.exit(0),500);return json({ok:true});
+}
+app={GET,POST,update,host};
 async function handle(req,res){try{
  if(req.url?.split('?')[0]==='/api/health'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({app:'moc-deo-con',version:currentVersion,ready:!!app}))}
  if(!app){res.writeHead(503,{'Content-Type':'application/json; charset=utf-8','Retry-After':'2'});return res.end(JSON.stringify({error:'Phần mềm đang khởi động. Hãy thử lại sau giây lát.'}))}
- if(req.url?.split('?')[0]==='/api/data'||req.url?.split('?')[0]==='/api/update'){
+ if(req.url?.split('?')[0]==='/api/data'||['/api/update','/api/host'].includes(req.url?.split('?')[0])){
  if(!['GET','POST'].includes(req.method)){res.writeHead(405);return res.end()}
  let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>200000){res.writeHead(413);res.end('Yeu cau qua lon');return}}
  const host=req.headers.host||'localhost:'+port;if(!/^[a-zA-Z0-9.\-\[\]:]+$/.test(host))throw Error('Host invalid');
- const request=new Request('http://'+host+req.url,{method:req.method,headers:req.headers,...req.method==='POST'?{body}:{}});
- const response=await (req.url?.split('?')[0]==='/api/update'?app.update:(req.method==='GET'?app.GET:app.POST))(request);res.writeHead(response.status,Object.fromEntries(response.headers));return res.end(Buffer.from(await response.arrayBuffer()));
+ const request=new Request('http://'+host+req.url,{method:req.method,headers:{...req.headers,'x-moc-local':isThisMachine(req.socket.remoteAddress)?'1':'0'},...req.method==='POST'?{body}:{}});
+ const response=await (req.url?.split('?')[0]==='/api/update'?app.update:req.url?.split('?')[0]==='/api/host'?app.host:(req.method==='GET'?app.GET:app.POST))(request);res.writeHead(response.status,Object.fromEntries(response.headers));return res.end(Buffer.from(await response.arrayBuffer()));
  }
  const path=req.url?.split('?')[0],files={'/':'index.html','/app.js':'app.js','/app.css':'app.css'};const file=files[path];if(!file){res.writeHead(404);return res.end('Not found')}
  res.setHeader('Content-Type',file.endsWith('.css')?'text/css; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-cache');res.end(await readFile(join(here,'public',file)));
  }catch(e){console.error(e);res.writeHead(500,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'Khong the xu ly yeu cau'}))}
 }
-process.send?.({type:'ready',version:currentVersion});console.log('\nMOC DEO CON - SO QUAN v'+currentVersion+'\n');console.log('Tren may nay: http://localhost:'+port);try{for(const nets of Object.values(networkInterfaces()))for(const n of nets||[])if(n.family==='IPv4'&&!n.internal)console.log('Dien thoai / tablet cung Wi-Fi: http://'+n.address+':'+port)}catch{console.log('Dung ipconfig de xem IPv4 cua may chu, truy cap http://IP:'+port)};console.log('\nGiu cua so nay mo de su dung. Ctrl+C de dung.\nDu lieu: '+data+'\n');
+process.send?.({type:'ready',version:currentVersion});console.log('\nMOC DEO CON - SO QUAN v'+currentVersion+'\n');console.log('Tren may nay: http://localhost:'+port);for(const url of urls())console.log('Dien thoai / tablet cung Wi-Fi: '+url);console.log('\nGiu cua so nay mo de su dung. Ctrl+C de dung.\nDu lieu: '+data+'\n');

@@ -111,7 +111,7 @@ CẬP NHẬT v0.2.2 — QR TRÊN BILL
 
 CẬP NHẬT v0.3.0 — MỞ PHẦN MỀM BẰNG MocDeoCon.exe
 - Windows: bấm đúp MocDeoCon.exe. Không cần cài Node.js hoặc chạy CHAY_WINDOWS.bat.
-- Đừng đóng cửa sổ đen khi đang bán hàng. Muốn tắt phần mềm thì đóng cửa sổ đó.
+- Từ v0.5.0 không còn cửa sổ đen. Muốn tắt: Quản trị → Tắt phần mềm.
 - Bấm mở lần nữa khi đang chạy: chỉ mở thêm một tab bán hàng, không chạy hai máy chủ.
 - Chuyển từ bản cũ: đóng cửa sổ cũ, chép MocDeoCon.exe vào ĐÚNG thư mục đang có data.
 - Nếu phần mềm hỏi "Tạo quán mới tại đây?" mà quán đã có dữ liệu: trả lời K,
@@ -137,3 +137,20 @@ Hằng ngày:
 - Phiếu ghi sai: Phiếu kho → mở phiếu → Đảo phiếu, rồi nhập lại. Không sửa hoặc xóa phiếu.
 - Món chưa có công thức vẫn bán như trước, không trừ kho.
 - Cấp quyền kho cho nhân viên tại Quản trị → Tài khoản.
+
+CẬP NHẬT v0.5.0 — BÁN NHANH VÀ MÃ VẠCH
+- Máy quét USB: cắm vào máy tính, mở "Bán nhanh" rồi quét. Không cần cài thêm gì.
+  Nếu quét ra số nhưng không vào đơn, hãy chỉnh máy quét tự gửi phím Enter sau mỗi mã.
+- Quét mã chưa có: chọn "Thêm hàng mới với mã này", hoặc gán cho hàng đã có.
+- Món ăn không có mã: gõ tên trong ô quét rồi chọn. Tất cả nằm chung một đơn.
+- Hàng không có mã trên bao bì: Quản trị → Thực đơn → In tem → Tạo mã nội bộ.
+  Khi in tem chọn khổ giấy 58 mm, tỷ lệ 100%, lề Không. In thử 1 tem và quét thử trước.
+- Máy tính chạy phần mềm bán hàng không cần mật khẩu. Bấm Quản trị mới phải
+  đăng nhập (tên: admin). Điện thoại, máy khác trong mạng luôn phải đăng nhập.
+  Xong việc quản trị, bấm nút đăng xuất ở góc dưới menu để khóa lại.
+  Muốn máy tính cũng phải đăng nhập: Quản trị → Mật khẩu.
+- Kho hàng → Nhập hàng: quét mã để thêm dòng, quét lại thì cộng 1, rồi nhập thành tiền.
+  Kiểm kho: quét mã, con trỏ nhảy vào ô số của mặt hàng đó.
+- Kho hàng → Tồn kho: bấm Sửa để đổi tên, giá, mã vạch; bấm Sửa tồn để đổi số lượng.
+- Tắt phần mềm: Quản trị → Tắt phần mềm. Đóng trình duyệt thì máy chủ vẫn chạy.
+- Phần mềm báo lỗi: xem tệp data\nhat-ky.txt.

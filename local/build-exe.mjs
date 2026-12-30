@@ -17,6 +17,8 @@ await build({entryPoints:['local/launcher.mjs'],bundle:true,format:'cjs',platfor
 const config=join(work,'sea.json'),blob=join(work,'app.blob');
 writeFileSync(config,JSON.stringify({main:join(work,'launcher.cjs'),output:blob,disableExperimentalSEAWarning:true,assets:Object.fromEntries(FILES.map(f=>[f,join(app,f)]))}));
 execFileSync(node,['--experimental-sea-config',config],{stdio:'inherit'});
-writeFileSync(out,stripSignature(readFileSync(node)));
+/** Marks the exe as a windowed program, so double-clicking opens no console. */
+function hideConsole(file){const at=file.readUInt32LE(0x3c)+24+68;if(file.readUInt16LE(at)!==3)throw Error('node.exe không phải chương trình console');file.writeUInt16LE(2,at);return file}
+writeFileSync(out,hideConsole(stripSignature(readFileSync(node))));
 await inject(out,'NODE_SEA_BLOB',readFileSync(blob),{sentinelFuse:'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2'});
 rmSync(work,{recursive:true,force:true});console.log(out);

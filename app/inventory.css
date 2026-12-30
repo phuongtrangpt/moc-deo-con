@@ -78,3 +78,31 @@
  .stock-table td.stock-name b{font-size:13px}
  .stock-table td small{display:block}
 }
+
+/* Bán nhanh */
+.quick{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}.quick .panel{margin:0}
+.quick-scan{display:flex;align-items:center;gap:12px;border:2px solid var(--green);border-radius:11px;padding:0 16px;background:#fff}.quick-scan input{border:0;outline:0;font-size:19px;padding:17px 0;background:none}
+.quick-last{margin-top:12px;padding:10px 14px;border-radius:8px;background:var(--light);color:var(--green);font-weight:600}.quick-last.bad{background:#fcf0e8;color:#a3533c}
+.quick-found{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px;margin-top:12px}.quick-found button{border:1px solid var(--line);border-radius:9px;padding:13px;text-align:left;min-height:56px;display:flex;flex-direction:column;gap:6px}.quick-found button:hover{background:var(--light)}
+.quick-line{display:grid;grid-template-columns:22px minmax(0,1fr) auto 110px 44px;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.quick-line i{font-style:normal;color:var(--muted)}.quick-name b{font-size:14px;overflow-wrap:anywhere}.quick-name small{display:block;margin-top:4px;color:var(--muted)}.quick-name .stock-warning{color:#b04a2f}
+.quick-line>strong{text-align:right;font-size:14px}.quick-line .qty button{width:36px;height:36px}.quick-line .qty b{min-width:26px;text-align:center;font-size:15px}.quick-remove{width:44px;height:44px;display:grid;place-items:center;color:#b87253}.quick-lines{margin-top:12px}
+.quick-pay{display:flex;flex-direction:column;gap:12px;position:sticky;top:20px}.quick-pay>strong{font-size:33px;letter-spacing:-1px;color:var(--green)}.quick-pay .primary{min-height:58px;font-size:16px}.quick-pay .secondary,.quick-pay .text-button{min-height:44px}
+.host-url{display:block;font-size:17px;margin:6px 0;user-select:all}.host-panel .secondary{margin-top:12px}.host-panel .muted svg{vertical-align:-3px}
+/* Tem mã vạch */
+.label{display:flex;flex-direction:column;align-items:center;gap:1mm;padding:2mm 0;break-inside:avoid;font-size:11px}.label b{max-width:46mm;overflow-wrap:anywhere}.label strong{font-size:14px}.label span{letter-spacing:1px}.barcode{display:block;width:42.375mm;height:13mm}
+@media screen{.label-more{display:none}}
+@media print{#print-bill .label+.label{border-top:1px dashed #000}#print-bill.labels{width:48mm!important}}
+@media(max-width:900px){.quick{grid-template-columns:minmax(0,1fr)}.quick-pay{position:static}}
+@media(max-width:700px){.quick-line{grid-template-columns:minmax(0,1fr) auto 44px}.quick-line i{display:none}.quick-name{grid-column:1/3}.quick-line>strong{grid-column:1;grid-row:2;text-align:left}.quick-line .qty{grid-column:2/4;grid-row:2;justify-self:end}.quick-remove{grid-column:3;grid-row:1}.quick-line .qty button{width:44px;height:44px}}
+
+.nav-lock{margin-left:auto;opacity:.55}
+
+.stock-scan{margin-bottom:12px}.stock-scan input{font-size:16px;padding:13px 0;flex:1;width:100%}.stock-form .quick-last{margin:0 0 14px}
+.stock-code{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-variant-numeric:tabular-nums}
+.food-info .food-code{display:flex;align-items:center;gap:5px;color:var(--muted);font-variant-numeric:tabular-nums;margin:0 0 6px}
+
+.modal-leave{position:sticky;top:0;z-index:3;background:#fcf0e8;border:1px solid #ecc9b4;border-radius:10px;padding:14px;margin:0 34px 16px 0;font-size:13px;line-height:1.6}
+.modal-leave>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.modal-leave button{min-height:44px}
+
+.stock-row-actions{display:flex;gap:4px 12px;white-space:nowrap}.modal .stock-form{max-width:none}
+@media(max-width:700px){.stock-row-actions{gap:18px}.stock-row-actions button{min-height:44px;padding:0 8px}}

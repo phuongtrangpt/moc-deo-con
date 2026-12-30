@@ -62,6 +62,7 @@ export default function StockFields({value,onChange,products,itemId}:any){
     <div className="stock-field"><span>Đơn vị bán (đơn vị gốc)</span><UnitSelect options={RETAIL_UNITS} value={value.baseUnit} disabled={value.locked} onChange={(baseUnit:string)=>set({baseUnit,units:withDefaultUnits(baseUnit,units)})}/></div>
     <label className="stock-field">Mức tồn tối thiểu ({value.baseUnit||'đơn vị'})<input inputMode="numeric" placeholder="0 = không cảnh báo" value={value.minStock||''} onChange={e=>set({minStock:digits(e.target.value)})}/></label>
    </div>
+   <label className="stock-field">Mã vạch{value.barcode==='auto'?<small className="stock-hint">Mã nội bộ sẽ được tạo khi lưu. <button type="button" className="text-button" onClick={()=>set({barcode:''})}>Bỏ</button></small>:<><input aria-label="Mã vạch" autoComplete="off" placeholder="Bấm vào đây rồi quét mã trên bao bì" value={value.barcode||''} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}} onChange={e=>set({barcode:e.target.value.trim().slice(0,32)})}/>{!value.barcode&&<button type="button" className="secondary stock-add" onClick={()=>set({barcode:'auto'})}>Hàng không có mã: tạo mã nội bộ</button>}</>}</label>
    <b className="stock-title">Đơn vị nhập thêm</b>
    <small className="stock-hint">Ví dụ: thùng = 24 {value.baseUnit||'đơn vị'}.</small>
    {units.map((u,i)=><div className="stock-extra-row" key={i}>

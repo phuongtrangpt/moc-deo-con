@@ -1,7 +1,7 @@
 import {normalizePermissions} from '../../../lib/permissions';
 import {STOCK_ACTIONS,applyStock,available,isDay,planItemStock,planSale,productList,type Inventory,type Plan} from '../../../lib/inventory';
 import {readInventory,planStatements,stockDocumentList,stockReport} from '../../../db/inventory';
-import {can} from '../../../lib/permissions';
+import {can,counterUser} from '../../../lib/permissions';
 import {VERSION} from '../../../lib/version';
 import {env} from 'cloudflare:workers';
 import {initial,defaultTables,apply,visible,type State,type User} from '../../../lib/domain';
@@ -25,7 +25,7 @@ async function save(s:State,rev:number,records:Map<string,string>,plan?:Plan){
 }
 async function view(s:State,u:User,inventory?:Inventory){
  const inv=inventory||await readInventory(env.DB);
- return {...visible(s,u),available:can(u,'sell')?available(inv):{},...(can(u,'viewStock')||can(u,'manageMenu')?{inventory:{products:productList(inv,s)}}:{})};
+ return {...visible(s,u),available:can(u,'sell')?available(inv):{},barcodes:Object.fromEntries([...inv.products.values()].flatMap(p=>p.barcode?[[p.barcode,p.id]]:[])),retail:[...inv.products.values()].filter(p=>p.kind==='RETAIL').map(p=>p.id),...(can(u,'viewStock')||can(u,'manageMenu')?{inventory:{products:productList(inv,s)}}:{})};
 }
 async function stockView(url:URL,s:State,u:User){
  if(!can(u,'viewStock'))return json({error:'Bạn chưa được cấp quyền xem kho'},403);
@@ -35,7 +35,14 @@ async function stockView(url:URL,s:State,u:User){
  const found=await stockDocumentList(env.DB,from!,to!),reversed=new Set(found.reversals),codes=new Map(found.originals.map(o=>[o.id,o.code]));
  return json({documents:found.documents.map(d=>({id:d.id,code:d.code,type:d.type,day:d.day,at:d.at,by:d.by,note:d.note,total:d.total,reversed:reversed.has(d.id),reversesCode:d.reversesId?codes.get(d.reversesId)||null:null,lines:found.lines.filter(l=>l.documentId===d.id).map(l=>({...label(l.productId),qty:l.qty,entered:l.entered,amount:l.amount}))}))});
 }
-async function user(req:Request,s:State){
+/** Selling without a password is for the shop's own computer; server.mjs sets x-moc-local itself, whatever the client sends.
+ * The address must also be a local name: a web page elsewhere may point its own domain at this machine. */
+const LOCAL_HOST=/^(\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:]+\]|[a-z0-9-]+|[a-z0-9-]+\.(local|lan|home))$/i;
+async function user(req:Request,s:State):Promise<User|null>{
+ const u=await signedIn(req,s);if(u)return u;
+ return s.users.length&&!s.settings.salesLogin&&req.headers.get('x-moc-local')==='1'&&LOCAL_HOST.test(new URL(req.url).hostname)?counterUser():null;
+}
+async function signedIn(req:Request,s:State){
 // Local QA fixture only; never active in the production build.
 if(process.env.NODE_ENV==='development' && s.users[0]?.id==='local-admin')return s.users[0];
 const token=req.headers.get('cookie')?.match(/(?:^|;\s*)moc_session=([^;]+)/)?.[1];if(!token)return null;const row=await env.DB!.prepare('SELECT user_id FROM sessions WHERE token=? AND expires>?').bind(token,Date.now()).first<any>();const u=row?s.users.find(u=>u.id===row.user_id&&u.active):null;if(!u)return null;const generation=token.includes('.')?token.split('.')[0]:'0';if(generation!==(u.sessionVersion||'0'))return null;return u}
@@ -60,6 +67,7 @@ export async function POST(req:Request){try{
  const u=await user(req,s);if(!u)return json({error:'Phiên đăng nhập đã hết. Hãy đăng nhập lại.'},401);
  if(a.type==='logout'){const token=req.headers.get('cookie')?.match(/(?:^|;\s*)moc_session=([^;]+)/)?.[1];await env.DB!.prepare('DELETE FROM sessions WHERE token=?').bind(token||'').run();return json({ok:true},200,{'Set-Cookie':'moc_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'})}
  if(a.type==='password'){
+  if(!u.hash)return json({error:'Hãy đăng nhập trước'},401);
   if(typeof a.currentPassword!=='string'||a.currentPassword.length>100||await hash(a.currentPassword,u.salt)!==u.hash)return json({error:'Mật khẩu hiện tại chưa đúng'},400);
   if(typeof a.newPassword!=='string'||a.newPassword.length<8||a.newPassword.length>100)return json({error:'Mật khẩu mới cần từ 8 đến 100 ký tự'},400);
   if(a.newPassword!==a.confirmPassword)return json({error:'Hai lần nhập mật khẩu mới chưa khớp'},400);
@@ -93,5 +101,6 @@ export async function POST(req:Request){try{
  return json({state:await view(s,u),revision:rev+1});
  }catch(e:any){return json({error:e.message||'Không thể thực hiện thao tác'},400)}}
 
+export {isThisMachine} from '../../../lib/local';
 export async function authorizeAdmin(req:Request){const {s}=await read();const u=await user(req,s);return !!u&&u.role==='admin'}
 export async function hasOpenOrders(){const {s}=await read();return s.orders.some(o=>o.status==='open')}

@@ -6,7 +6,7 @@ const running=[],folders=[],folder=n=>{const d=mkdtempSync(join(tmpdir(),'Mốc 
 const run=(d,PORT,env={})=>{const p=launch(join(d,'MocDeoCon.exe'),[],{PORT,MOC_NEW_SHOP:'1',...env});running.push(p);return p};const active=d=>JSON.parse(readFileSync(join(d,'active.json'),'utf8')).directory;const current='.versions/'+VERSION;
 async function fresh(){
  const d=folder('A'),PORT='18241';let p=run(d,PORT,{MOC_NEW_SHOP:''});assert.equal(await p.done,3,p.log);assert.deepEqual(readdirSync(d),['MocDeoCon.exe'],'Nothing is created without confirmation');
- const many=[1,2,3].map(()=>run(d,PORT));const winner=await Promise.any(many.map(async q=>{await q.until(/SO QUAN v/);return q}));for(const q of many)if(q!==winner){assert.equal(await q.done,0,q.log);assert.match(q.log,/Mở trang bán hàng/)}
+ const many=[1,2,3].map(()=>run(d,PORT));const winner=await Promise.any(many.map(async q=>{await q.until(/SO QUAN v/);return q}));for(const q of many)if(q!==winner){assert.equal(await q.done,0,q.log);assert.match(q.log,/Mở trang bán hàng|đang được mở/)}
  assert(existsSync(join(d,'data/moc-deo-con.sqlite')));p=run(d,PORT);assert.equal(await p.done,0,p.log);assert.equal(active(d),current);
  winner.kill('SIGKILL');await winner.done;await wait(800);await assert.rejects(fetch('http://127.0.0.1:'+PORT),'Server stops with the exe');p=run(d,PORT);await p.until(/SO QUAN v/);
 }

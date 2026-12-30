@@ -1,5 +1,12 @@
-## Mốc Đèo Cón v0.4.0 — Kho hàng, công thức và tệp .exe
+## Mốc Đèo Cón v0.5.0 — Bán nhanh và mã vạch
 
+- **Bán nhanh:** quét mã vạch bằng máy quét USB; hàng tạp hóa và món ăn chung một đơn.
+- **Mã vạch:** dùng mã trên bao bì, hoặc tạo mã nội bộ và in tem 58 mm.
+- **Máy tính tại quầy bán hàng không cần mật khẩu**, chỉ trang quản trị cần. Điện thoại và máy khác trong mạng vẫn phải đăng nhập.
+- Quét mã vạch khi bán hàng, nhập hàng, kiểm kho và xuất hủy.
+- **Windows:** không còn cửa sổ đen. Tắt bằng **Quản trị → Tắt phần mềm**.
+
+### Từ v0.4.0
 - **Kho hàng:** nguyên liệu và hàng bán lẻ, nhập hàng (kg → g, thùng → lon), kiểm kho, xuất hủy, báo cáo Xuất - Nhập - Tồn, xuất CSV.
 - **Công thức món và topping:** thanh toán xong tự trừ nguyên liệu, kể cả đơn nợ lại. Món chưa có công thức vẫn bán như trước.
 - Nhập hàng có thể ghi luôn vào sổ Thu Chi. Phiếu sai được đảo, không sửa hay xóa.

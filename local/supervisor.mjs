@@ -17,7 +17,7 @@ export async function openBrowser(port,enabled=true){
  await new Promise(done=>{const p=spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{stdio:'ignore',detached:true});p.on('error',done);p.on('spawn',()=>{p.unref();done()})});
 }
 /** Runs the active version until it stops. Resolves with an exit code. */
-export function supervise({root,data,port,browser,childEnv=()=>({}),onReady=()=>{}}){
+export function supervise({root,data,port,browser,output='inherit',childEnv=()=>({}),onReady=()=>{}}){
  return new Promise(finish=>{
   let child,stopping=false,opened=false;
   for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{stopping=true;if(child&&!child.killed)child.kill(signal)});
@@ -25,7 +25,7 @@ export function supervise({root,data,port,browser,childEnv=()=>({}),onReady=()=>
    const p=readPointer(root),entry=join(root,p.directory,'server.mjs');let ready=false,restart=false,outcome='',watchdog;
    const watch=ms=>{clearTimeout(watchdog);watchdog=setTimeout(()=>{if(!ready){console.error('Máy chủ khởi động quá lâu.');child.kill()}},ms)};
    console.log('Khởi động Mốc Đèo Cón: '+p.directory);
-   child=fork(entry,[],{cwd:root,env:{...process.env,...childEnv(entry),MOC_DATA_DIR:data,MOC_INSTALL_ROOT:root,NODE_ENV:'production'},stdio:['inherit','inherit','inherit','ipc']});
+   child=fork(entry,[],{cwd:root,env:{...process.env,...childEnv(entry),MOC_DATA_DIR:data,MOC_INSTALL_ROOT:root,NODE_ENV:'production'},stdio:[output==='inherit'?'inherit':'ignore',output,output,'ipc']});
    watch(20000);
    child.on('message',async m=>{
     if(m?.type==='migrating')watch(300000);

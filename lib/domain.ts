@@ -1,4 +1,4 @@
-import {can,normalizePermissions,type Permissions,type Permission} from './permissions.ts';
+import {COUNTER_ID,can,normalizePermissions,type Permissions,type Permission} from './permissions.ts';
 export type Item={id:string;name:string;price:number;category:string;active:boolean};
 export type Customer={id:string;name:string;phone:string;prices:Record<string,number>};
 export type Line={id:string;itemId:string;name:string;qty:number;price:number;note:string;toppings:{id:string;name:string;price:number}[]};
@@ -33,12 +33,16 @@ export function apply(s:State,a:any,u:User,now=new Date().toISOString()){
  case 'expense':{const x=a.expense;if(typeof x.at!=='string'||!Number.isFinite(Date.parse(x.at)))throw Error('Ngày ghi không hợp lệ');if(!['in','out'].includes(x.direction)||!['cash','bank'].includes(x.method))throw Error('Hình thức không hợp lệ');if(!money(x.amount))throw Error('Nhập số tiền');s.expenses.push({id:crypto.randomUUID(),amount:x.amount,direction:x.direction,category:str(x.category),note:str(x.note),method:x.method,at:str(x.at,40)||now,by:u.name});break}
  case 'cancel':{const o=s.orders.find(o=>o.id===a.orderId);if(!o||o.status!=='open')throw Error('Chỉ hủy được đơn chưa thanh toán');o.status='cancelled';o.version++;o.updated=now;break}
  case 'settings':{admin();for(const k of ['name','phone','address','account','accountName','footer'])s.settings[k]=str(a.settings[k]||'');if(s.settings.account&&!/^[0-9]{6,30}$/.test(s.settings.account))throw Error('Số tài khoản MB cần từ 6 đến 30 chữ số');s.settings.bank='MB';s.settings.allowStaffPrice=!!a.settings.allowStaffPrice;break}
+ case 'salesLogin':{admin();s.settings.salesLogin=a.required===true;break}
  case 'close':{admin();const day=str(a.day,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('Ngày chốt không hợp lệ');const localDay=(at:string)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(at));const expected=money(a.opening)+s.payments.filter(p=>p.method==='cash'&&localDay(p.at)===day).reduce((v,p)=>v+p.amount,0)+s.expenses.filter(e=>e.method==='cash'&&localDay(e.at)===day).reduce((v,e)=>v+(e.direction==='in'?e.amount:-e.amount),0);if(a.expected!==expected)throw Error('Thu chi vừa thay đổi. Hãy mở lại chốt ngày để tính lại');if(s.closings.some(c=>c.day===day))throw Error('Ngày này đã chốt');s.closings.push({id:crypto.randomUUID(),day,opening:money(a.opening),actual:money(a.actual),expected,at:now,by:u.name});break}
  default:throw Error('Thao tác không hỗ trợ');
  }
  s.audit.push({id,at:now,by:u.name,type:title});s.requests.push(id);return s;
 }
-export function visible(s:State,u:User){
+const vnDate=(at:string)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(at));
+export function visible(s:State,u:User,now=new Date().toISOString()){
+ // Nobody signed in: only what selling needs. Past sales and phone numbers stay behind the password.
+ const counter=u.id===COUNTER_ID;if(counter)s={...s,orders:s.orders.filter(o=>o.status==='open'||vnDate(o.updated)===vnDate(now)),customers:s.customers.map(c=>({...c,phone:''}))};
  const financial=can(u,'viewReports')||can(u,'viewCash'),debt=can(u,'viewDebts');
  const ownPaymentIds=new Set(s.payments.filter(p=>p.byUserId===u.id).map(p=>p.orderId));
  const orders=financial?s.orders:s.orders.filter(o=>o.status==='open'||o.createdById===u.id||o.lastById===u.id||ownPaymentIds.has(o.id)||(debt&&o.status==='completed'&&o.total>paid(s,o.id)));

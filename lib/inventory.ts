@@ -1,4 +1,5 @@
 import {can} from './permissions.ts';
+import {canonicalBarcode,isEan13,nextInternalBarcode} from './barcode.ts';
 import {money,str,type Order,type State,type User} from './domain.ts';
 export type Kind='RETAIL'|'RAW_MATERIAL'|'DISH';
 export type Unit={name:string;factor:number};
@@ -11,7 +12,7 @@ export type Inventory={products:Map<string,Product>;documentCounts:Record<string
 /** Everything one action changes in the inventory tables; saved in the same transaction as the shop data. */
 export type Plan={products:ProductRow[];units:{productId:string;units:Unit[]}[];recipes:{dishId:string;recipe:RecipeLine[]}[];documents:StockDocument[];movements:Movement[]};
 export const emptyPlan=():Plan=>({products:[],units:[],recipes:[],documents:[],movements:[]});
-export const STOCK_ACTIONS=['product','stockPurchase','stockWaste','stockCount','stockReverse'];
+export const STOCK_ACTIONS=['product','barcode','stockPurchase','stockWaste','stockCount','stockReverse'];
 export const vnDay=(at:string)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(at));
 const MAX=1_000_000_000,PREFIX={PURCHASE:'PN',WASTE:'XH',COUNT:'KK',REVERSAL:'DP'};
 const whole=(n:any,min=0)=>{if(!Number.isSafeInteger(n)||n<min||n>MAX)throw Error('Số lượng không hợp lệ');return n as number};
@@ -35,13 +36,23 @@ function stockLines(inv:Inventory,input:any,min:number){
  return input.map(line=>{const product=inv.products.get(line.productId);if(!product||product.kind==='DISH')throw Error('Hàng không có trong kho');return {line,product,qty:toBase(product,line.unit,line.qty,min),entered:String(line.qty).replace('.',',')+' '+line.unit}});
 }
 
+/** undefined keeps the current code, 'auto' makes an in-store one, '' removes it. */
+function barcodeOf(inv:Inventory,id:string,input:any){
+ const current=inv.products.get(id)?.barcode??null;if(input===undefined||input===null)return current;
+ if(input==='auto')return current??nextInternalBarcode([...inv.products.values()].map(p=>p.barcode));
+ const code=canonicalBarcode(str(input,40));if(!code)return null;
+ if(!/^[0-9A-Za-z-]{4,32}$/.test(code))throw Error('Mã vạch chỉ gồm chữ và số, từ 4 đến 32 ký tự');
+ if(/^\d{13}$/.test(code)&&!isEan13(code))throw Error('Mã vạch '+code+' sai số kiểm tra. Hãy quét lại');
+ if([...inv.products.values()].some(p=>p.id!==id&&p.barcode===code))throw Error('Mã vạch này đã gán cho mặt hàng khác');
+ return code;
+}
 /** Stock settings sent together with a menu item. */
 function planMenuItem(plan:Plan,inv:Inventory,itemId:string,input:any){
  const old=inv.products.get(itemId);if(old?.kind==='RAW_MATERIAL')throw Error('Mã món trùng với nguyên liệu');
  const kind=input.kind;if(kind!=='DISH'&&kind!=='RETAIL')throw Error('Chọn loại món');
  const baseUnit=kind==='DISH'?'phần':baseUnitOf(input.baseUnit);
  if(old?.locked&&(old.kind!==kind||old.baseUnit!==baseUnit))throw Error('Hàng đã có nhập, bán hoặc nằm trong công thức nên không đổi được loại và đơn vị gốc');
- plan.products.push({id:itemId,kind,name:null,baseUnit,barcode:old?.barcode??null,minStock:kind==='DISH'?0:whole(input.minStock??0),active:true});
+ plan.products.push({id:itemId,kind,name:null,baseUnit,barcode:kind==='DISH'?null:barcodeOf(inv,itemId,input.barcode),minStock:kind==='DISH'?0:whole(input.minStock??0),active:true});
  plan.units.push({productId:itemId,units:kind==='DISH'?[]:unitsOf(input.units,baseUnit)});
  const recipe=kind==='DISH'?input.recipe??[]:[];if(!Array.isArray(recipe)||recipe.length>50)throw Error('Công thức không hợp lệ');
  const seen=new Set<string>();
@@ -84,6 +95,9 @@ export function applyStock(s:State,inv:Inventory,a:any,u:User,now=new Date().toI
   if([...inv.products.values()].some(p=>p.kind==='RAW_MATERIAL'&&p.id!==id&&same(p.name||'',name)))throw Error('Nguyên liệu này đã có');
   if(old?.locked&&old.baseUnit!==baseUnit)throw Error('Nguyên liệu đã có nhập, bán hoặc nằm trong công thức nên không đổi được đơn vị gốc');
   plan.products.push({id,kind:'RAW_MATERIAL',name,baseUnit,barcode:old?.barcode??null,minStock:whole(x.minStock??0),active:x.active!==false});plan.units.push({productId:id,units:unitsOf(x.units,baseUnit)});break}
+ case 'barcode':{
+  need('manageMenu');const p=inv.products.get(a.itemId);if(!p||p.kind!=='RETAIL')throw Error('Chỉ hàng bán lẻ mới gán được mã vạch');
+  plan.products.push({id:p.id,kind:p.kind,name:null,baseUnit:p.baseUnit,barcode:barcodeOf(inv,p.id,a.barcode),minStock:p.minStock,active:p.active});break}
  case 'stockPurchase':{
   need('receiveStock');const lines=stockLines(inv,a.lines,1).map(l=>({...l,amount:money(l.line.amount??0)})),total=money(lines.reduce((v,l)=>v+l.amount,0)),on=day(),note=str(a.note||''),d=document('PURCHASE',on,note,{total});
   if(a.recordExpense&&total){need('recordExpense');if(!['cash','bank'].includes(a.method))throw Error('Hình thức không hợp lệ');d.expenseId=cash('out',total,'Đi chợ / Thực phẩm','Nhập hàng '+d.code+(note?' · '+note:''),a.method,on)}

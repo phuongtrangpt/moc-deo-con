@@ -54,6 +54,7 @@ The layout looks like Next.js on Cloudflare (`app/page.tsx`, `app/api/data/route
 - `lib/inventory.ts` holds the rules (pure functions producing a `Plan`), `db/inventory.ts` the Drizzle queries. Drizzle runs through its `sqlite-proxy` driver over the shim in `local/cloudflare-local.ts`; writes are turned into statements and join the same batch as `save()`, which stops if another device saved first.
 - Kinds: `RAW_MATERIAL` lives only in `products`; `RETAIL` and `DISH` are menu items in `store` with an optional `products` row for stock settings. No row means a dish without a recipe, which takes no stock.
 - Quantities are integers in the base unit. `inventory_transactions` is append-only and must always add up to `stock_balances`; mistakes are fixed by a reversal document.
+- Barcodes (`lib/barcode.ts`) belong to `RETAIL` goods. Manufacturer codes are kept as they are, UPC-A is stored with a leading zero, and codes starting with `20` are made in the shop.
 - Stock leaves at checkout, including unpaid debt, once per order (unique index). Stock may go negative by design.
 
 ### Migrations
@@ -62,13 +63,14 @@ The layout looks like Next.js on Cloudflare (`app/page.tsx`, `app/api/data/route
 
 ### Permissions
 
-`lib/permissions.ts` defines the per-staff permissions; admins bypass them. Enforcement is server-side in two places: the `gates` map and checks in `apply`, and `visible()`, which filters what each user receives. Hiding something in the UI is not enough, and new sensitive fields in `State` must be handled in `visible()`.
+`lib/permissions.ts` defines the per-staff permissions; admins bypass them. Requests from the server's own computer (`lib/local.ts`) without a session act as `counterUser()` (sell, checkout, move tables) unless `settings.salesLogin` is true; `visible()` limits that user to open orders and today's, without phone numbers. Enforcement is server-side in two places: the `gates` map and checks in `apply`, and `visible()`, which filters what each user receives. Hiding something in the UI is not enough, and new sensitive fields in `State` must be handled in `visible()`.
 
 ### Updates and rollback
 
 - `local/supervisor.mjs` is shared by `bootstrap.mjs` (Linux/Pi, `.bat`) and `launcher.mjs` (the exe). It forks the `server.mjs` selected by `active.json` (the root folder or `.versions/<x.y.z>`), restarts it after an update, and rolls back to the previous version if it exits or sends no `ready` message within 20 seconds (5 minutes once it reports `migrating`).
 - `server.mjs` takes the port **before** importing `api.mjs`, so a second copy never touches the database. It then reports `already-running` or `port-busy`, followed by `ready` because supervisors up to 0.2.2 would otherwise roll back.
 - The exe holds a named pipe per install folder as its single-instance lock, unpacks its embedded version into `.versions/` unless the installed one is newer, and asks before creating a new shop.
+- The exe is marked as a windowed program, so it has no console: messages are dialogs and output goes to `data/nhat-ky.txt`. `MOC_CONSOLE=1` prints instead; tests rely on it. The owner stops the server through `/api/host`.
 - `updater.mjs` downloads the bundle from GitHub Releases, checks each file's SHA-256, backs up the database and installs into `.versions/`. It refuses to install while orders are open.
 - Installed copies accept a bundle only if its files exactly match the `FILES` list in **their own** `updater.mjs`. Adding or removing a bundled file (that list and `paths` in `local/package-release.mjs`) therefore breaks online updates from existing installs.
 - Online updates do not replace the root `bootstrap.mjs`, nor `MocDeoCon.exe`, so existing installs keep running their original supervisor.

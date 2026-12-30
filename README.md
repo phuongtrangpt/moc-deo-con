@@ -2,6 +2,14 @@
 
 Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Windows hoặc Linux/Pi, điện thoại và tablet cùng truy cập bằng trình duyệt.
 
+## Mới trong v0.5.0
+
+- **Bán nhanh:** quét mã vạch bằng máy quét USB hoặc gõ tên; hàng tạp hóa và món ăn chung một đơn, quét lại thì tăng số lượng.
+- **Mã vạch:** dùng mã có sẵn trên bao bì; hàng không có mã thì tạo mã nội bộ và in tem 58 mm. Quét mã lạ sẽ hỏi thêm hàng mới.
+- **Máy tính chạy phần mềm bán hàng không cần mật khẩu;** Quản trị, doanh thu, công nợ và kho cần đăng nhập. Điện thoại và máy khác trong mạng luôn phải đăng nhập. Đổi tại Quản trị → Mật khẩu.
+- Quét mã vạch dùng được ở Bán hàng, Bán nhanh, Nhập hàng, Kiểm kho và Xuất hủy.
+- `MocDeoCon.exe` không còn cửa sổ đen. Tắt bằng **Quản trị → Tắt phần mềm**; nhật ký nằm ở `data/nhat-ky.txt`.
+
 ## Mới trong v0.4.0
 
 - **Kho hàng:** nguyên liệu (g, ml, quả…), hàng bán lẻ (lon, gói…), nhập hàng quy đổi kg → g và thùng → lon, kiểm kho, xuất hủy, phiếu kho và báo cáo Xuất - Nhập - Tồn.
@@ -34,10 +42,10 @@ Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Window
 ## Cài đặt nhanh
 
 1. Tải bản mới nhất ở [Releases](https://github.com/phuongtrangpt/moc-deo-con/releases/latest).
-2. **Windows:** đặt `MocDeoCon.exe` vào thư mục cố định (ví dụ `D:\MocDeoCon`) rồi bấm đúp. Lần đầu trả lời `C` để tạo quán mới. Tệp chưa ký số nên SmartScreen có thể hỏi: chọn *More info → Run anyway*.
+2. **Windows:** đặt `MocDeoCon.exe` vào thư mục cố định (ví dụ `D:\MocDeoCon`) rồi bấm đúp. Lần đầu chọn **Yes** để tạo quán mới. Tệp chưa ký số nên SmartScreen có thể hỏi: chọn *More info → Run anyway*.
 3. **Linux/Pi:** cài [Node.js 24](https://nodejs.org), giải nén ZIP và chạy `node bootstrap.mjs`.
 4. Mở `http://localhost:8099`, tự đặt mật khẩu cho `admin`.
-5. Điện thoại/tablet cùng mạng mở địa chỉ IP hiển thị trong cửa sổ máy chủ, cổng 8099.
+5. Điện thoại/tablet cùng mạng mở địa chỉ ghi trong **Quản trị → Máy chủ của quán**, cổng 8099.
 6. Quản trị: nhập món, bàn, tài khoản MB, tên chủ tài khoản và thêm nhân viên.
 
 Không có mật khẩu mặc định. Máy chủ phải luôn bật trong giờ bán hàng. Dữ liệu SQLite nằm trong `data`; không xóa hoặc ghi đè thư mục này.

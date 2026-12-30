@@ -6,3 +6,6 @@ export type Permissions=Record<Permission,boolean>;
 export const defaultPermissions=():Permissions=>Object.fromEntries(PERMISSIONS.map(([key])=>[key,['sell','checkout','manageCustomers','moveTables'].includes(key)])) as Permissions;
 export function normalizePermissions(input:any):Permissions{const defaults=defaultPermissions();for(const [key]of PERMISSIONS)if(typeof input?.[key]==='boolean')defaults[key]=input[key];if(defaults.collectDebt)defaults.viewDebts=true;if(defaults.receiveStock||defaults.adjustStock)defaults.viewStock=true;return defaults}
 export function can(user:{role:string;permissions?:any}|null|undefined,key:Permission){return !!user&&(user.role==='admin'||normalizePermissions(user.permissions)[key])}
+/** Whoever uses the shop's own computer without signing in, unless the owner requires a password there too. */
+export const COUNTER_ID='counter';
+export const counterUser=()=>({id:COUNTER_ID,name:'Quầy',username:'',role:'staff',hash:'',salt:'',active:true,permissions:Object.fromEntries(PERMISSIONS.map(([key])=>[key,['sell','checkout','moveTables'].includes(key)])) as Permissions});
