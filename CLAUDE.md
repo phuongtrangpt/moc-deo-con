@@ -57,6 +57,12 @@ The layout looks like Next.js on Cloudflare (`app/page.tsx`, `app/api/data/route
 - Barcodes (`lib/barcode.ts`) belong to `RETAIL` goods. Manufacturer codes are kept as they are, UPC-A is stored with a leading zero, and codes starting with `20` are made in the shop.
 - Stock leaves at checkout, including unpaid debt, once per order (unique index). Stock may go negative by design.
 
+### Tables
+
+- An open order holds its main table in `tableId` and joined ones in `tables`; use `orderAt()` / `tableIds()` instead of comparing `tableId`. `tableName` is the label of all of them, and `line.tableId` is the table that ordered the line, which a split uses.
+- The code printed on a table is a random token in the SQL table `table_qr` (`db/tables.ts`). `scanTable` in `route.ts` turns it into `openTable` or `joinTable`, and only for a signed-in user, never for `counterUser()`. Tokens are sent only to users with `manageTables`.
+- Phones use plain http on the LAN, where browsers give no live camera, so `components/table-qr.tsx` decodes a photo; the camera app can also open `/scan?table=<token>`.
+
 ### Migrations
 
 `db/schema.ts` is the Drizzle schema; `drizzle/` SQL and `drizzle/meta/` are both committed. The build embeds them in `api.mjs`, and `local/migrate.ts` applies them at startup: it marks `0000` as done for pre-0.3.0 databases, makes a verified backup, then runs everything pending in one transaction. Never edit a released migration (its hash is checked), and keep migrations additive so that older versions still work after a rollback.

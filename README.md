@@ -2,6 +2,11 @@
 
 Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Windows hoặc Linux/Pi, điện thoại và tablet cùng truy cập bằng trình duyệt.
 
+## Mới trong v0.6.0
+
+- **QR ở bàn:** nhân viên quét để mở bàn, gọi món, gộp bàn. In tem 58 mm tại Quản trị → Bàn ăn.
+- **Tách bàn / tách món:** gỡ bàn gộp nhầm, hoặc tách vài món ra bill khác.
+
 ## Mới trong v0.5.0
 
 - **Bán nhanh:** quét mã vạch bằng máy quét USB hoặc gõ tên; hàng tạp hóa và món ăn chung một đơn, quét lại thì tăng số lượng.
@@ -30,7 +35,7 @@ Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Window
 
 ## Chức năng
 
-- Bàn ăn: trạng thái trống/đang phục vụ, gọi thêm món, chuyển/gộp bàn, đổi tên/thêm/ẩn bàn.
+- Bàn ăn: trạng thái trống/đang phục vụ, gọi thêm món, chuyển/gộp/tách bàn, quét QR bàn, đổi tên/thêm/ẩn bàn.
 - Tại quầy và mang đi, món chính/topping, giá riêng theo khách quen.
 - Thanh toán tiền mặt/chuyển khoản/kết hợp, bàn phím số, trả một phần và nợ lại.
 - Sổ công nợ, thu nợ theo bill, ghi thu chi và chốt tiền mặt.

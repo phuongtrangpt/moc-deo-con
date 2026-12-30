@@ -106,3 +106,11 @@
 
 .stock-row-actions{display:flex;gap:4px 12px;white-space:nowrap}.modal .stock-form{max-width:none}
 @media(max-width:700px){.stock-row-actions{gap:18px}.stock-row-actions button{min-height:44px;padding:0 8px}}
+
+/* QR bàn, gộp và tách */
+.table-tools{display:flex;flex-wrap:wrap;gap:8px}.table-tools button{min-height:44px}.scan-photo{min-height:64px;font-size:17px;margin-bottom:14px}
+.table-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px;margin:0 0 14px}.table-actions button{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;font-size:12px;background:#fff}.table-actions button:hover{background:var(--light)}
+.line-table{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin:6px 0 0}.line-table select{flex:1;padding:6px 8px;font-size:12px}
+.split-title{display:block;margin:14px 0 4px;font-size:13px}.split-line{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}.split-line b{font-size:13px;overflow-wrap:anywhere}.split-line small{display:block;color:var(--muted);margin-top:3px}.split-line .qty button{width:44px;height:44px}.split-line .qty b{min-width:38px;text-align:center}
+.table-qr{display:block}.qr-label strong{font-size:22px}
+@media(max-width:700px){.table-toolbar{flex-wrap:wrap;gap:10px}.table-toolbar .table-tools{width:100%;flex-wrap:nowrap}.table-tools button{flex:1;justify-content:center;white-space:nowrap}.line-table{flex-direction:row;white-space:nowrap}.table-actions button{min-height:44px;flex:1;justify-content:center}.line-table select{font-size:16px;min-height:44px}}

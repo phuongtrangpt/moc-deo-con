@@ -63,3 +63,9 @@ export const inventoryTransactions = sqliteTable('inventory_transactions', {
   index('inventory_tx_document_idx').on(t.documentId),
   uniqueIndex('inventory_tx_order_product_uq').on(t.orderId, t.productId),
 ]);
+/** The code printed on each table. Kept apart from the table itself because versions up to 0.2.2 drop fields they do not know. */
+export const tableQr = sqliteTable('table_qr', {
+  tableId: text('table_id').primaryKey(),
+  token: text('token').notNull().unique(),
+  at: text('at').notNull(),
+});

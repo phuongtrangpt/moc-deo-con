@@ -1,5 +1,12 @@
-## Mốc Đèo Cón v0.5.0 — Bán nhanh và mã vạch
+## Mốc Đèo Cón v0.6.0 — QR ở bàn, gộp và tách bàn
 
+- **QR ở bàn:** in tem 58 mm tại **Quản trị → Bàn ăn → In tem QR**. Quét bàn trống là mở bàn và vào chọn món; quét bàn đang có khách là mở lại đơn.
+- **Gộp bàn:** bấm **Gộp thêm bàn** trong đơn rồi quét bàn kế tiếp. Các bàn chung một bill và vẫn hiện đang phục vụ; mỗi món ghi bàn đã gọi.
+- **Tách bàn / tách món:** gỡ bàn gộp nhầm kèm đúng món của bàn đó, hoặc tách vài món sang bàn khác hay bill riêng.
+- Chỉ nhân viên đã đăng nhập dùng được mã QR bàn. Khách quét không mở được bàn.
+- Kiểm tra cập nhật vẫn chạy khi GitHub giới hạn lượt truy cập của mạng.
+
+### Từ v0.5.0
 - **Bán nhanh:** quét mã vạch bằng máy quét USB; hàng tạp hóa và món ăn chung một đơn.
 - **Mã vạch:** dùng mã trên bao bì, hoặc tạo mã nội bộ và in tem 58 mm.
 - **Máy tính tại quầy bán hàng không cần mật khẩu**, chỉ trang quản trị cần. Điện thoại và máy khác trong mạng vẫn phải đăng nhập.

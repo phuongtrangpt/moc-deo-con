@@ -1,10 +1,11 @@
 import {normalizePermissions} from '../../../lib/permissions';
 import {STOCK_ACTIONS,applyStock,available,isDay,planItemStock,planSale,productList,type Inventory,type Plan} from '../../../lib/inventory';
 import {readInventory,planStatements,stockDocumentList,stockReport} from '../../../db/inventory';
+import {tableByToken,tableTokens,tokenStatements} from '../../../db/tables';
 import {can,counterUser} from '../../../lib/permissions';
 import {VERSION} from '../../../lib/version';
 import {env} from 'cloudflare:workers';
-import {initial,defaultTables,apply,visible,type State,type User} from '../../../lib/domain';
+import {initial,defaultTables,apply,orderAt,visible,type State,type User} from '../../../lib/domain';
 const json=(x:any,status=200,headers:any={})=>Response.json(x,{status,headers:{'Cache-Control':'no-store',...headers}});
 const collections=['tables','items','customers','orders','payments','expenses','users','audit','requests','closings'] as const;
 async function read(){
@@ -14,18 +15,18 @@ async function read(){
  s.tables??=[];if(!tablesInitialized&&!s.tables.length)s.tables=defaultTables();
  return {rev,s,records};
 }
-async function save(s:State,rev:number,records:Map<string,string>,plan?:Plan){
+async function save(s:State,rev:number,records:Map<string,string>,plan?:Plan,extra:any[]=[]){
  const token=crypto.randomUUID();const meta=JSON.stringify({settings:s.settings,sequence:s.sequence,tablesInitialized:true,writeToken:token});
  const header=rev<0?env.DB!.prepare('INSERT OR IGNORE INTO store(id,revision,data) VALUES(?,0,?)').bind('shop',meta):env.DB!.prepare('UPDATE store SET data=?,revision=revision+1 WHERE id=? AND revision=?').bind(meta,'shop',rev);
  const queries=[header],keys=new Set(['shop']);
  for(const name of collections)for(const x of s[name] as any[]){if(name==='audit'&&!x.id)x.id=crypto.randomUUID();const key=name+':'+(typeof x==='string'?x:x.id),value=JSON.stringify(x);keys.add(key);if(records.get(key)!==value)queries.push(env.DB!.prepare("INSERT INTO store(id,revision,data) SELECT ?,0,? WHERE EXISTS(SELECT 1 FROM store WHERE id='shop' AND json_extract(data,'$.writeToken')=?) ON CONFLICT(id) DO UPDATE SET data=excluded.data").bind(key,value,token))}
  for(const key of records.keys())if(!keys.has(key))queries.push(env.DB!.prepare("DELETE FROM store WHERE id=? AND EXISTS(SELECT 1 FROM store WHERE id='shop' AND json_extract(data,'$.writeToken')=?)").bind(key,token));
- if(plan)queries.push(...planStatements(env.DB,plan));
+ if(plan)queries.push(...planStatements(env.DB,plan));queries.push(...extra);
  const result=await env.DB!.batch(queries);return !!result[0].meta.changes;
 }
 async function view(s:State,u:User,inventory?:Inventory){
  const inv=inventory||await readInventory(env.DB);
- return {...visible(s,u),available:can(u,'sell')?available(inv):{},barcodes:Object.fromEntries([...inv.products.values()].flatMap(p=>p.barcode?[[p.barcode,p.id]]:[])),retail:[...inv.products.values()].filter(p=>p.kind==='RETAIL').map(p=>p.id),...(can(u,'viewStock')||can(u,'manageMenu')?{inventory:{products:productList(inv,s)}}:{})};
+ return {...visible(s,u),available:can(u,'sell')?available(inv):{},barcodes:Object.fromEntries([...inv.products.values()].flatMap(p=>p.barcode?[[p.barcode,p.id]]:[])),retail:[...inv.products.values()].filter(p=>p.kind==='RETAIL').map(p=>p.id),...(can(u,'viewStock')||can(u,'manageMenu')?{inventory:{products:productList(inv,s)}}:{}),...(can(u,'manageTables')?{tableQr:await tableTokens(env.DB)}:{})};
 }
 async function stockView(url:URL,s:State,u:User){
  if(!can(u,'viewStock'))return json({error:'Bạn chưa được cấp quyền xem kho'},403);
@@ -76,7 +77,7 @@ export async function POST(req:Request){try{
   if(!await save(s,rev,records))return json({error:'Dữ liệu vừa thay đổi. Hãy thử lại.'},409);
   return json({state:await view(s,u),revision:rev+1,passwordChanged:true},200,await session(u,req));
  }
- let plan:Plan|undefined;
+ let plan:Plan|undefined,extra:any[]=[],scanned='';
  if(a.type==='user'){
   if(u.role!=='admin')return json({error:'Chỉ chủ quán được quản lý tài khoản'},403);
   const x=a.user;if(!x||!String(x.name).trim()||!/^[a-z0-9_.-]{3,30}$/.test(x.username))throw Error('Tên đăng nhập chỉ gồm chữ thường, số, dấu chấm hoặc gạch; dài 3–30 ký tự');
@@ -86,9 +87,18 @@ export async function POST(req:Request){try{
   s.users=[...s.users.filter(z=>z.id!==x.id),{permissions:normalizePermissions(x.permissions??old?.permissions),sessionVersion:x.password||old?.active!==!!x.active?crypto.randomUUID():old?.sessionVersion,id:old?.id||crypto.randomUUID(),name:String(x.name).slice(0,100),username:x.username,role:x.role==='admin'?'admin':'staff',active:!!x.active,salt,hash:h}];s.audit.push({at:new Date().toISOString(),by:u.name,type:'user'});
  }else{if(a.type==='close'&&(!Number.isSafeInteger(a.expected)))throw Error('Số dư không hợp lệ');
   a.id=typeof a.id==='string'&&a.id?a.id:crypto.randomUUID();const now=new Date().toISOString();
+  if(a.type==='scanTable'){
+   // The code on a table is in plain sight, so it only works for someone who signed in.
+   if(!u.hash)return json({error:'Hãy đăng nhập bằng tài khoản nhân viên để dùng mã QR bàn'},401);
+   const tableId=/^[a-z0-9]{16,40}$/i.test(String(a.token))?await tableByToken(env.DB,a.token):null;if(!tableId)throw Error('Mã QR này không phải của bàn nào trong quán, hoặc đã được đổi');
+   scanned=tableId;if(a.orderId)a.type='joinTable';else if(orderAt(s.orders,tableId))return json({state:await view(s,u),revision:rev,tableId});else a.type='openTable';a.tableId=tableId;
+  }
   // A repeated request must not move stock twice.
   if(!s.requests.includes(a.id)){
-   if(STOCK_ACTIONS.includes(a.type))plan=applyStock(s,await readInventory(env.DB,a.type==='stockReverse'?String(a.documentId):undefined),a,u,now);
+   if(a.type==='tableQr'){
+    if(!can(u,'manageTables'))throw Error('Bạn chưa được cấp quyền quản lý bàn');const have=await tableTokens(env.DB),ids=s.tables.filter(t=>a.tableId?t.id===a.tableId:t.active&&!have[t.id]).map(t=>t.id);
+    extra=tokenStatements(env.DB,ids,now);s.requests.push(a.id);if(a.tableId)s.audit.push({id:a.id,at:now,by:u.name,type:'tableQr'});
+   }else if(STOCK_ACTIONS.includes(a.type))plan=applyStock(s,await readInventory(env.DB,a.type==='stockReverse'?String(a.documentId):undefined),a,u,now);
    else{
     if(a.type==='item'&&a.stock)a.item={...a.item,id:a.item?.id||crypto.randomUUID()};
     s=apply(s,a,u,now);
@@ -97,8 +107,8 @@ export async function POST(req:Request){try{
    }
   }
  }
- if(!await save(s,rev,records,plan))return json({error:'Dữ liệu vừa thay đổi trên thiết bị khác. Hãy tải lại và thử lại.'},409);
- return json({state:await view(s,u),revision:rev+1});
+ if(!await save(s,rev,records,plan,extra))return json({error:'Dữ liệu vừa thay đổi trên thiết bị khác. Hãy tải lại và thử lại.'},409);
+ return json({state:await view(s,u),revision:rev+1,...(scanned?{tableId:scanned}:{})});
  }catch(e:any){return json({error:e.message||'Không thể thực hiện thao tác'},400)}}
 
 export {isThisMachine} from '../../../lib/local';

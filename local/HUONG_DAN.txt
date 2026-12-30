@@ -154,3 +154,17 @@ CẬP NHẬT v0.5.0 — BÁN NHANH VÀ MÃ VẠCH
 - Kho hàng → Tồn kho: bấm Sửa để đổi tên, giá, mã vạch; bấm Sửa tồn để đổi số lượng.
 - Tắt phần mềm: Quản trị → Tắt phần mềm. Đóng trình duyệt thì máy chủ vẫn chạy.
 - Phần mềm báo lỗi: xem tệp data\nhat-ky.txt.
+
+CẬP NHẬT v0.6.0 — QR Ở BÀN, GỘP VÀ TÁCH BÀN
+- In tem: Quản trị → Bàn ăn → In tem QR. Khổ 58 mm, tỷ lệ 100%, lề Không. In thử 1 tem trước.
+  Kiểm tra ô "Địa chỉ máy chủ" là địa chỉ điện thoại đang mở được, ví dụ http://192.168.1.10:8099.
+  Nên đặt IP cố định cho máy tính trong modem Wi-Fi để tem không phải in lại.
+- Nhân viên đăng nhập trên điện thoại một lần, sau đó quét tem bằng ứng dụng Camera,
+  hoặc bấm Quét QR bàn trong phần mềm rồi chụp tem.
+- Quét bàn trống: mở bàn và vào chọn món. Quét bàn đang có khách: mở lại đơn của bàn đó.
+- Gộp bàn: mở đơn → Gộp thêm bàn → quét bàn kế tiếp. Quét bàn thứ 3 thì bấm Gộp thêm bàn lần nữa.
+  Đơn khác khách hàng không gộp được, để đúng công nợ.
+- Gộp nhầm hoặc khách trả riêng: mở đơn → Tách bàn / món → chọn nơi tách sang và số món.
+- Mở nhầm bàn, chưa gọi món: mở đơn → Trả bàn trống.
+- Mất tem hoặc nghi bị chụp lại: In tem QR → chọn bàn → Đổi mã mới, rồi in và dán lại.
+- Khách quét mã không mở được bàn. Mã chỉ dùng được sau khi nhân viên đăng nhập.

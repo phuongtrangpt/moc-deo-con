@@ -48,7 +48,7 @@ async function handle(req,res){try{
  const request=new Request('http://'+host+req.url,{method:req.method,headers:{...req.headers,'x-moc-local':isThisMachine(req.socket.remoteAddress)?'1':'0'},...req.method==='POST'?{body}:{}});
  const response=await (req.url?.split('?')[0]==='/api/update'?app.update:req.url?.split('?')[0]==='/api/host'?app.host:(req.method==='GET'?app.GET:app.POST))(request);res.writeHead(response.status,Object.fromEntries(response.headers));return res.end(Buffer.from(await response.arrayBuffer()));
  }
- const path=req.url?.split('?')[0],files={'/':'index.html','/app.js':'app.js','/app.css':'app.css'};const file=files[path];if(!file){res.writeHead(404);return res.end('Not found')}
+ const path=req.url?.split('?')[0],files={'/':'index.html','/scan':'index.html','/app.js':'app.js','/app.css':'app.css'};const file=files[path];if(!file){res.writeHead(404);return res.end('Not found')}
  res.setHeader('Content-Type',file.endsWith('.css')?'text/css; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-cache');res.end(await readFile(join(here,'public',file)));
  }catch(e){console.error(e);res.writeHead(500,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'Khong the xu ly yeu cau'}))}
 }
