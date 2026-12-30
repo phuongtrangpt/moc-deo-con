@@ -120,3 +120,20 @@ CẬP NHẬT v0.3.0 — MỞ PHẦN MỀM BẰNG MocDeoCon.exe
 - Trước khi nâng cấp cấu trúc dữ liệu, phần mềm tự lưu bản sao trong data/backups,
   tên bắt đầu bằng moc-deo-con-truoc-migrate. Các bản sao này không tự xóa.
 - Linux/Pi vẫn dùng: node bootstrap.mjs
+
+CẬP NHẬT v0.4.0 — KHO HÀNG VÀ CÔNG THỨC
+Làm lần đầu, theo thứ tự:
+ 1. Kho hàng → Nguyên liệu: thêm thịt, cá, rau... Đơn vị gốc là đơn vị nhỏ nhất (g, ml, quả).
+ 2. Quản trị → Thực đơn: sửa từng món. "Món chế biến" thì nhập công thức cho 1 phần,
+    ví dụ Bò xào đĩa to = 300 g thịt bò. Nước ngọt, bim bim chọn "Hàng bán lẻ".
+ 3. Kho hàng → Kiểm kho: nhập số đang có thật để làm tồn ban đầu.
+Hằng ngày:
+- Kho hàng → Nhập hàng: chọn hàng, số lượng, đơn vị (kg, thùng...), số tiền.
+  Tích "Ghi vào sổ Thu Chi" thì không cần ghi thu chi thêm lần nữa.
+- Thanh toán xong là tự trừ kho, kể cả đơn nợ lại. Đơn đang mở chưa trừ kho.
+- Hết hàng vẫn bán được, phần mềm chỉ cảnh báo và kho sẽ âm.
+- Cuối ngày: Xuất hủy (hỏng, đổ vỡ) và Kiểm kho. Báo cáo có tồn đầu, nhập, bán, hao hụt, tồn cuối.
+- Số lượng: 1,5 kg là một cân rưỡi; 10.000 g là mười nghìn gam.
+- Phiếu ghi sai: Phiếu kho → mở phiếu → Đảo phiếu, rồi nhập lại. Không sửa hoặc xóa phiếu.
+- Món chưa có công thức vẫn bán như trước, không trừ kho.
+- Cấp quyền kho cho nhân viên tại Quản trị → Tài khoản.

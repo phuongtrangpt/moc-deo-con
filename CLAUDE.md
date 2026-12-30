@@ -49,6 +49,13 @@ The layout looks like Next.js on Cloudflare (`app/page.tsx`, `app/api/data/route
 
 - **Versions up to 0.2.2 delete `store` rows whose collection they do not know, and drop unknown fields when an item or table is edited.** Because a rollback can bring them back, new data goes in its own SQL tables, not in `store`.
 
+### Inventory
+
+- `lib/inventory.ts` holds the rules (pure functions producing a `Plan`), `db/inventory.ts` the Drizzle queries. Drizzle runs through its `sqlite-proxy` driver over the shim in `local/cloudflare-local.ts`; writes are turned into statements and join the same batch as `save()`, which stops if another device saved first.
+- Kinds: `RAW_MATERIAL` lives only in `products`; `RETAIL` and `DISH` are menu items in `store` with an optional `products` row for stock settings. No row means a dish without a recipe, which takes no stock.
+- Quantities are integers in the base unit. `inventory_transactions` is append-only and must always add up to `stock_balances`; mistakes are fixed by a reversal document.
+- Stock leaves at checkout, including unpaid debt, once per order (unique index). Stock may go negative by design.
+
 ### Migrations
 
 `db/schema.ts` is the Drizzle schema; `drizzle/` SQL and `drizzle/meta/` are both committed. The build embeds them in `api.mjs`, and `local/migrate.ts` applies them at startup: it marks `0000` as done for pre-0.3.0 databases, makes a verified backup, then runs everything pending in one transaction. Never edit a released migration (its hash is checked), and keep migrations additive so that older versions still work after a rollback.

@@ -2,6 +2,12 @@
 
 Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Windows hoặc Linux/Pi, điện thoại và tablet cùng truy cập bằng trình duyệt.
 
+## Mới trong v0.4.0
+
+- **Kho hàng:** nguyên liệu (g, ml, quả…), hàng bán lẻ (lon, gói…), nhập hàng quy đổi kg → g và thùng → lon, kiểm kho, xuất hủy, phiếu kho và báo cáo Xuất - Nhập - Tồn.
+- **Công thức:** mỗi món và topping trừ nguyên liệu theo định lượng khi thanh toán, kể cả đơn nợ lại. Hết tồn vẫn bán được kèm cảnh báo.
+- Nhập hàng có thể ghi luôn vào sổ Thu Chi. Ba quyền mới cho nhân viên: xem kho, nhập hàng, kiểm/hủy kho.
+
 ## Mới trong v0.3.0
 
 - Windows chỉ cần một tệp `MocDeoCon.exe`: bấm đúp để mở máy chủ và trình duyệt, không cần cài Node.js.
@@ -65,4 +71,4 @@ Kho mã này chứa bộ chạy local; cấu hình triển khai cloud riêng kh�
 
 ## Phạm vi
 
-Chưa có kho/giá vốn, tự đối soát ngân hàng, hoàn tiền hoặc ảnh hóa đơn. Chênh lệch thu chi không phải lợi nhuận theo giá vốn. QR ảnh cần Internet. In qua trình duyệt trên Windows cắm USB; chưa có agent in thẳng từ điện thoại ra USB. Chưa thử trên máy in và Pi 3 thật. Chỉ dùng HTTP trong LAN tin cậy; truy cập từ xa cần HTTPS/VPN.
+Chưa có giá vốn, tự đối soát ngân hàng, hoàn tiền hoặc ảnh hóa đơn. Chênh lệch thu chi không phải lợi nhuận theo giá vốn. QR ảnh cần Internet. In qua trình duyệt trên Windows cắm USB; chưa có agent in thẳng từ điện thoại ra USB. Chưa thử trên máy in và Pi 3 thật. Chỉ dùng HTTP trong LAN tin cậy; truy cập từ xa cần HTTPS/VPN.

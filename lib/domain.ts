@@ -12,8 +12,8 @@ export const defaultTables=():DiningTable[]=>Array.from({length:10},(_,i)=>({id:
 export const initial=():State=>({tables:defaultTables(),settings:{name:'Mốc Đèo Cón',phone:'0366839996',address:'Đỉnh đèo Con, xã Thu Cúc, tỉnh Phú Thọ',bank:'MB',account:'',accountName:'',footer:'Cảm ơn quý khách. Hẹn gặp lại!',allowStaffPrice:false},items:[],customers:[],orders:[],payments:[],expenses:[],users:[],audit:[],requests:[],closings:[],sequence:0});
 export const sum=(lines:Line[])=>lines.reduce((s,l)=>s+(l.price+l.toppings.reduce((v,t)=>v+t.price,0))*l.qty,0);
 export const paid=(s:State,id:string)=>s.payments.filter(p=>p.orderId===id).reduce((v,p)=>v+p.amount,0);
-const money=(n:any)=>{if(!Number.isSafeInteger(n)||n<0||n>1_000_000_000)throw Error('Số tiền không hợp lệ');return n};
-const str=(s:any,max=200)=>{if(typeof s!=='string'||s.length>max)throw Error('Nội dung không hợp lệ');return s.trim()};
+export const money=(n:any)=>{if(!Number.isSafeInteger(n)||n<0||n>1_000_000_000)throw Error('Số tiền không hợp lệ');return n};
+export const str=(s:any,max=200)=>{if(typeof s!=='string'||s.length>max)throw Error('Nội dung không hợp lệ');return s.trim()};
 export function apply(s:State,a:any,u:User,now=new Date().toISOString()){
  const admin=()=>{if(u.role!=='admin')throw Error('Chỉ chủ quán được thực hiện thao tác này')};
  const gates:Record<string,Permission>={order:'sell',checkout:'checkout',price:'editPrice',customer:'manageCustomers',debt:'collectDebt',expense:'recordExpense',cancel:'cancelOrder',move:'moveTables',merge:'moveTables',item:'manageMenu',table:'manageTables'};const permission=gates[a.type];if(permission&&!can(u,permission))throw Error('Bạn chưa được cấp quyền thực hiện thao tác này');

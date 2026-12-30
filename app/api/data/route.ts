@@ -1,4 +1,7 @@
 import {normalizePermissions} from '../../../lib/permissions';
+import {STOCK_ACTIONS,applyStock,available,isDay,planItemStock,planSale,productList,type Inventory,type Plan} from '../../../lib/inventory';
+import {readInventory,planStatements,stockDocumentList,stockReport} from '../../../db/inventory';
+import {can} from '../../../lib/permissions';
 import {VERSION} from '../../../lib/version';
 import {env} from 'cloudflare:workers';
 import {initial,defaultTables,apply,visible,type State,type User} from '../../../lib/domain';
@@ -11,13 +14,26 @@ async function read(){
  s.tables??=[];if(!tablesInitialized&&!s.tables.length)s.tables=defaultTables();
  return {rev,s,records};
 }
-async function save(s:State,rev:number,records:Map<string,string>){
+async function save(s:State,rev:number,records:Map<string,string>,plan?:Plan){
  const token=crypto.randomUUID();const meta=JSON.stringify({settings:s.settings,sequence:s.sequence,tablesInitialized:true,writeToken:token});
  const header=rev<0?env.DB!.prepare('INSERT OR IGNORE INTO store(id,revision,data) VALUES(?,0,?)').bind('shop',meta):env.DB!.prepare('UPDATE store SET data=?,revision=revision+1 WHERE id=? AND revision=?').bind(meta,'shop',rev);
  const queries=[header],keys=new Set(['shop']);
  for(const name of collections)for(const x of s[name] as any[]){if(name==='audit'&&!x.id)x.id=crypto.randomUUID();const key=name+':'+(typeof x==='string'?x:x.id),value=JSON.stringify(x);keys.add(key);if(records.get(key)!==value)queries.push(env.DB!.prepare("INSERT INTO store(id,revision,data) SELECT ?,0,? WHERE EXISTS(SELECT 1 FROM store WHERE id='shop' AND json_extract(data,'$.writeToken')=?) ON CONFLICT(id) DO UPDATE SET data=excluded.data").bind(key,value,token))}
  for(const key of records.keys())if(!keys.has(key))queries.push(env.DB!.prepare("DELETE FROM store WHERE id=? AND EXISTS(SELECT 1 FROM store WHERE id='shop' AND json_extract(data,'$.writeToken')=?)").bind(key,token));
+ if(plan)queries.push(...planStatements(env.DB,plan));
  const result=await env.DB!.batch(queries);return !!result[0].meta.changes;
+}
+async function view(s:State,u:User,inventory?:Inventory){
+ const inv=inventory||await readInventory(env.DB);
+ return {...visible(s,u),available:can(u,'sell')?available(inv):{},...(can(u,'viewStock')||can(u,'manageMenu')?{inventory:{products:productList(inv,s)}}:{})};
+}
+async function stockView(url:URL,s:State,u:User){
+ if(!can(u,'viewStock'))return json({error:'Bạn chưa được cấp quyền xem kho'},403);
+ const from=url.searchParams.get('from'),to=url.searchParams.get('to');if(!isDay(from)||!isDay(to)||from!>to!)return json({error:'Khoảng ngày không hợp lệ'},400);
+ const names=new Map(productList(await readInventory(env.DB),s).map(p=>[p.id,p])),label=(id:string)=>({name:names.get(id)?.name||'Hàng cũ',baseUnit:names.get(id)?.baseUnit||''});
+ if(url.searchParams.get('view')==='stock-report')return json({rows:(await stockReport(env.DB,from!,to!)).map(r=>({...r,...label(r.productId)})).sort((a,b)=>a.name.localeCompare(b.name,'vi'))});
+ const found=await stockDocumentList(env.DB,from!,to!),reversed=new Set(found.reversals),codes=new Map(found.originals.map(o=>[o.id,o.code]));
+ return json({documents:found.documents.map(d=>({id:d.id,code:d.code,type:d.type,day:d.day,at:d.at,by:d.by,note:d.note,total:d.total,reversed:reversed.has(d.id),reversesCode:d.reversesId?codes.get(d.reversesId)||null:null,lines:found.lines.filter(l=>l.documentId===d.id).map(l=>({...label(l.productId),qty:l.qty,entered:l.entered,amount:l.amount}))}))});
 }
 async function user(req:Request,s:State){
 // Local QA fixture only; never active in the production build.
@@ -25,7 +41,7 @@ if(process.env.NODE_ENV==='development' && s.users[0]?.id==='local-admin')return
 const token=req.headers.get('cookie')?.match(/(?:^|;\s*)moc_session=([^;]+)/)?.[1];if(!token)return null;const row=await env.DB!.prepare('SELECT user_id FROM sessions WHERE token=? AND expires>?').bind(token,Date.now()).first<any>();const u=row?s.users.find(u=>u.id===row.user_id&&u.active):null;if(!u)return null;const generation=token.includes('.')?token.split('.')[0]:'0';if(generation!==(u.sessionVersion||'0'))return null;return u}
 async function hash(password:string,salt:string){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},k,256);return Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function session(u:User,req:Request){const token=(u.sessionVersion||'0')+'.'+crypto.randomUUID()+crypto.randomUUID();await env.DB!.prepare('INSERT INTO sessions(token,user_id,expires) VALUES(?,?,?)').bind(token,u.id,Date.now()+12*3600_000).run();return {'Set-Cookie':`moc_session=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200${new URL(req.url).protocol==='https:'?'; Secure':''}`}}
-export async function GET(req:Request){try{const {s,rev}=await read();if(!s.users.length)return json({setup:true,version:VERSION});const u=await user(req,s);if(!u)return json({login:true,version:VERSION});return json({state:visible(s,u),revision:rev,version:VERSION})}catch{return json({error:'Không kết nối được dữ liệu. Hãy thử lại.'},503)}}
+export async function GET(req:Request){try{const {s,rev}=await read();if(!s.users.length)return json({setup:true,version:VERSION});const u=await user(req,s);if(!u)return json({login:true,version:VERSION});const url=new URL(req.url);if(['stock-report','stock-documents'].includes(url.searchParams.get('view')||''))return stockView(url,s,u);return json({state:await view(s,u),revision:rev,version:VERSION})}catch{return json({error:'Không kết nối được dữ liệu. Hãy thử lại.'},503)}}
 export async function POST(req:Request){try{
  const origin=req.headers.get('origin');if(origin&&origin!==new URL(req.url).origin)return json({error:'Nguồn yêu cầu không hợp lệ'},403);
  if(Number(req.headers.get('content-length')||0)>200000)return json({error:'Yêu cầu quá lớn'},413);
@@ -50,8 +66,9 @@ export async function POST(req:Request){try{
   if(a.newPassword===a.currentPassword)return json({error:'Mật khẩu mới cần khác mật khẩu hiện tại'},400);
   const salt=crypto.randomUUID();u.salt=salt;u.hash=await hash(a.newPassword,salt);u.sessionVersion=crypto.randomUUID();s.audit.push({id:crypto.randomUUID(),at:new Date().toISOString(),by:u.name,type:'password'});
   if(!await save(s,rev,records))return json({error:'Dữ liệu vừa thay đổi. Hãy thử lại.'},409);
-  return json({state:visible(s,u),revision:rev+1,passwordChanged:true},200,await session(u,req));
+  return json({state:await view(s,u),revision:rev+1,passwordChanged:true},200,await session(u,req));
  }
+ let plan:Plan|undefined;
  if(a.type==='user'){
   if(u.role!=='admin')return json({error:'Chỉ chủ quán được quản lý tài khoản'},403);
   const x=a.user;if(!x||!String(x.name).trim()||!/^[a-z0-9_.-]{3,30}$/.test(x.username))throw Error('Tên đăng nhập chỉ gồm chữ thường, số, dấu chấm hoặc gạch; dài 3–30 ký tự');
@@ -59,9 +76,21 @@ export async function POST(req:Request){try{
   if(old?.id===u.id&&(!x.active||x.role!=='admin'))throw Error('Không thể vô hiệu hóa tài khoản đang dùng');
   let salt=old?.salt||crypto.randomUUID(),h=old?.hash||'';if(x.password){if(x.password.length<8||x.password.length>100)throw Error('Mật khẩu cần 8–100 ký tự');h=await hash(x.password,salt)}if(!h)throw Error('Nhập mật khẩu');
   s.users=[...s.users.filter(z=>z.id!==x.id),{permissions:normalizePermissions(x.permissions??old?.permissions),sessionVersion:x.password||old?.active!==!!x.active?crypto.randomUUID():old?.sessionVersion,id:old?.id||crypto.randomUUID(),name:String(x.name).slice(0,100),username:x.username,role:x.role==='admin'?'admin':'staff',active:!!x.active,salt,hash:h}];s.audit.push({at:new Date().toISOString(),by:u.name,type:'user'});
- }else{if(a.type==='close'&&(!Number.isSafeInteger(a.expected)))throw Error('Số dư không hợp lệ');s=apply(s,a,u)}
- if(!await save(s,rev,records))return json({error:'Dữ liệu vừa thay đổi trên thiết bị khác. Hãy tải lại và thử lại.'},409);
- return json({state:visible(s,u),revision:rev+1});
+ }else{if(a.type==='close'&&(!Number.isSafeInteger(a.expected)))throw Error('Số dư không hợp lệ');
+  a.id=typeof a.id==='string'&&a.id?a.id:crypto.randomUUID();const now=new Date().toISOString();
+  // A repeated request must not move stock twice.
+  if(!s.requests.includes(a.id)){
+   if(STOCK_ACTIONS.includes(a.type))plan=applyStock(s,await readInventory(env.DB,a.type==='stockReverse'?String(a.documentId):undefined),a,u,now);
+   else{
+    if(a.type==='item'&&a.stock)a.item={...a.item,id:a.item?.id||crypto.randomUUID()};
+    s=apply(s,a,u,now);
+    if(a.type==='item'&&a.stock)plan=planItemStock(await readInventory(env.DB),a.item.id,a.stock);
+    if(a.type==='checkout')plan=planSale(await readInventory(env.DB),s.orders.find(o=>o.id===a.orderId)!,u,now);
+   }
+  }
+ }
+ if(!await save(s,rev,records,plan))return json({error:'Dữ liệu vừa thay đổi trên thiết bị khác. Hãy tải lại và thử lại.'},409);
+ return json({state:await view(s,u),revision:rev+1});
  }catch(e:any){return json({error:e.message||'Không thể thực hiện thao tác'},400)}}
 
 export async function authorizeAdmin(req:Request){const {s}=await read();const u=await user(req,s);return !!u&&u.role==='admin'}

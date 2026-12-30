@@ -10,4 +10,6 @@ database.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign
 const migrated=await migrate(database,{migrations,backupDir:join(root,'backups'),onStart:()=>process.send?.({type:'migrating'})});
 if(migrated.backup)console.log('Đã sao lưu dữ liệu trước khi nâng cấp: '+migrated.backup);
 class Statement{sql:string;args:any[]=[];constructor(sql:string){this.sql=sql}bind(...args:any[]){this.args=args;return this}first(){return database.prepare(this.sql).get(...this.args)||null}all(){return {results:database.prepare(this.sql).all(...this.args)}}run(){const r=database.prepare(this.sql).run(...this.args);return {success:true,meta:{changes:Number(r.changes)}}}}
-export const env={DB:{prepare:(sql:string)=>new Statement(sql),batch:(qs:Statement[])=>{database.exec('BEGIN IMMEDIATE');try{const results=qs.map(q=>q.run());database.exec('COMMIT');return results}catch(e){database.exec('ROLLBACK');throw e}}}};
+const values=(sql:string,args:any[])=>{const s=database.prepare(sql);s.setReturnArrays(true);return s.all(...args) as unknown as any[][]};
+/** The first statement decides: if it changes nothing (someone else saved first), nothing else runs. */
+export const env={DB:{values,prepare:(sql:string)=>new Statement(sql),batch:(qs:Statement[])=>{database.exec('BEGIN IMMEDIATE');try{const first=qs[0].run();if(!first.meta.changes){database.exec('ROLLBACK');return [first]}const results=[first,...qs.slice(1).map(q=>q.run())];database.exec('COMMIT');return results}catch(e){database.exec('ROLLBACK');throw e}}}};
