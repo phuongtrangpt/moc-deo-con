@@ -2,6 +2,12 @@
 
 Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Windows hoặc Linux/Pi, điện thoại và tablet cùng truy cập bằng trình duyệt.
 
+## Mới trong v0.3.0
+
+- Windows chỉ cần một tệp `MocDeoCon.exe`: bấm đúp để mở máy chủ và trình duyệt, không cần cài Node.js.
+- Bấm mở lần nữa khi phần mềm đang chạy chỉ mở lại trang bán hàng, không chạy máy chủ thứ hai và không lùi phiên bản.
+- Tự sao lưu dữ liệu trước khi nâng cấp cấu trúc; nâng cấp lỗi thì hoàn tác toàn bộ.
+
 ## Mới trong v0.2.1
 
 - Đổi mật khẩu có xác nhận mật khẩu hiện tại; vô hiệu hóa phiên cũ trên các thiết bị khác.
@@ -21,9 +27,9 @@ Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Window
 
 ## Cài đặt nhanh
 
-1. Cài [Node.js 24](https://nodejs.org).
-2. Tải ZIP mới nhất ở [Releases](https://github.com/phuongtrangpt/moc-deo-con/releases/latest), giải nén vào thư mục cố định.
-3. Windows chạy `CHAY_WINDOWS.bat`; Linux/Pi chạy `node bootstrap.mjs`.
+1. Tải bản mới nhất ở [Releases](https://github.com/phuongtrangpt/moc-deo-con/releases/latest).
+2. **Windows:** đặt `MocDeoCon.exe` vào thư mục cố định (ví dụ `D:\MocDeoCon`) rồi bấm đúp. Lần đầu trả lời `C` để tạo quán mới. Tệp chưa ký số nên SmartScreen có thể hỏi: chọn *More info → Run anyway*.
+3. **Linux/Pi:** cài [Node.js 24](https://nodejs.org), giải nén ZIP và chạy `node bootstrap.mjs`.
 4. Mở `http://localhost:8099`, tự đặt mật khẩu cho `admin`.
 5. Điện thoại/tablet cùng mạng mở địa chỉ IP hiển thị trong cửa sổ máy chủ, cổng 8099.
 6. Quản trị: nhập món, bàn, tài khoản MB, tên chủ tài khoản và thêm nhân viên.
@@ -31,6 +37,10 @@ Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Window
 Không có mật khẩu mặc định. Máy chủ phải luôn bật trong giờ bán hàng. Dữ liệu SQLite nằm trong `data`; không xóa hoặc ghi đè thư mục này.
 
 ## Nâng cấp
+
+**Chuyển sang `MocDeoCon.exe`:** đóng cửa sổ phần mềm cũ, chép `MocDeoCon.exe` vào đúng thư mục đang có `data`, rồi bấm đúp. Các lần sau vẫn cập nhật trong phần mềm.
+
+Trước khi nâng cấp cấu trúc dữ liệu, phần mềm tự lưu bản sao `data/backups/moc-deo-con-truoc-migrate-*.sqlite`.
 
 Từ v0.1 cần tải gói v0.2.0 một lần: dừng chương trình, sao lưu `data`, chép tệp chương trình mới và giữ nguyên `data`.
 
@@ -45,9 +55,11 @@ npm ci
 npm run build
 npm test
 npm run release:bundle
+npm run build:exe      # chỉ trên Windows, Node.js 24
+npm run db:generate    # sinh migration sau khi sửa db/schema.ts
 ```
 
-Đổi `lib/version.ts` và phiên bản `package.json` khi phát hành. Push tag `vX.Y.Z` trùng phiên bản đó để GitHub Actions kiểm tra và tạo Release với ZIP cài đặt và `moc-deo-con-update.json` dùng cho cập nhật online. Không đưa `data`, `.versions`, phiên đăng nhập hoặc mật khẩu lên kho mã.
+Đổi `lib/version.ts` và phiên bản `package.json` khi phát hành. Push tag `vX.Y.Z` trùng phiên bản đó để GitHub Actions kiểm tra và tạo Release với `MocDeoCon.exe`, ZIP cho Linux/Pi và `moc-deo-con-update.json` dùng cho cập nhật online. Không đưa `data`, `.versions`, phiên đăng nhập hoặc mật khẩu lên kho mã.
 
 Kho mã này chứa bộ chạy local; cấu hình triển khai cloud riêng không được đưa vào đây.
 

@@ -108,3 +108,15 @@ CẬP NHẬT v0.2.2 — QR TRÊN BILL
 - Bill đã trả đủ vẫn có QR tổng bill và nhãn ĐÃ THANH TOÁN / không chuyển tiền lại.
 - Bill còn nợ in QR theo phần còn thiếu.
 - Nút In chờ ảnh QR tải xong; khi lỗi mạng bấm Thử lại, tránh in thiếu mã.
+
+CẬP NHẬT v0.3.0 — MỞ PHẦN MỀM BẰNG MocDeoCon.exe
+- Windows: bấm đúp MocDeoCon.exe. Không cần cài Node.js hoặc chạy CHAY_WINDOWS.bat.
+- Đừng đóng cửa sổ đen khi đang bán hàng. Muốn tắt phần mềm thì đóng cửa sổ đó.
+- Bấm mở lần nữa khi đang chạy: chỉ mở thêm một tab bán hàng, không chạy hai máy chủ.
+- Chuyển từ bản cũ: đóng cửa sổ cũ, chép MocDeoCon.exe vào ĐÚNG thư mục đang có data.
+- Nếu phần mềm hỏi "Tạo quán mới tại đây?" mà quán đã có dữ liệu: trả lời K,
+  vì MocDeoCon.exe đang nằm sai thư mục. Dữ liệu cũ không bị mất.
+- Windows có thể hiện cảnh báo SmartScreen do tệp chưa ký số: More info → Run anyway.
+- Trước khi nâng cấp cấu trúc dữ liệu, phần mềm tự lưu bản sao trong data/backups,
+  tên bắt đầu bằng moc-deo-con-truoc-migrate. Các bản sao này không tự xóa.
+- Linux/Pi vẫn dùng: node bootstrap.mjs

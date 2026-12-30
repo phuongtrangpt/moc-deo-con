@@ -1,10 +1,10 @@
-## Mốc Đèo Cón v0.2.2 — Sửa QR khi in bill
+## Mốc Đèo Cón v0.3.0 — Mở phần mềm bằng một tệp .exe
 
-- Sửa QR bị ẩn sau khi đơn đã thanh toán đủ (trước đây tiền còn thiếu = 0 làm mất QR).
-- Bill chưa trả dùng số tiền cần thanh toán; bill trả một phần dùng số còn nợ. Bill đã trả đủ vẫn giữ QR theo tổng bill, kèm nhãn ĐÃ THANH TOÁN và nhắc không chuyển tiền lại.
-- Chờ ảnh QR tải đầy đủ mới cho in. Nếu lỗi mạng sẽ báo và có nút thử lại.
-- Bill cũ chưa lưu tài khoản ngân hàng có thể dùng thông tin MB hiện được cấu hình.
-- Thêm nút In bill / QR trước khi xác nhận thanh toán; khi quay lại vẫn giữ số tiền đã nhập.
-- Chưa thử trực tiếp trên máy in vật lý. QR ảnh vẫn cần Internet để tải.
+- **Windows:** tải `MocDeoCon.exe`, bấm đúp là chạy và mở trang bán hàng. Không cần cài Node.js.
+- Bấm mở lần nữa khi đang chạy chỉ mở lại trang bán hàng. Sửa lỗi mở hai lần làm phần mềm lùi về phiên bản cũ.
+- Tự sao lưu và kiểm tra bản sao trước khi nâng cấp cấu trúc dữ liệu; có lỗi thì hoàn tác và giữ bản đang dùng.
+- Hỏi xác nhận trước khi tạo quán mới, tránh nhầm khi đặt tệp sai thư mục.
 
-Cập nhật tại **Quản trị → Cập nhật → Kiểm tra bản mới → Cập nhật**. Dữ liệu và tài khoản được giữ nguyên.
+**Đang dùng bản cũ:** đóng cửa sổ phần mềm, chép `MocDeoCon.exe` vào đúng thư mục đang có `data` rồi bấm đúp. Hoặc vào **Quản trị → Cập nhật** như trước và tiếp tục dùng `CHAY_WINDOWS.bat`.
+
+`MocDeoCon.exe` chưa ký số nên Windows có thể cảnh báo: chọn *More info → Run anyway*. **Linux/Pi:** dùng tệp ZIP.
