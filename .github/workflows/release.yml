@@ -4,9 +4,9 @@ on:
     tags: ['v*']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  release:
+  linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,26 +21,63 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run release:bundle
-      - name: Package Windows and Pi
+      - name: Package Linux and Pi
         run: |
           python3 - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile, ZIP_DEFLATED
           import json
-          root = next(Path('outputs').glob('Moc_Deo_Con_v*'))
+          root = next(p for p in Path('outputs').glob('Moc_Deo_Con_v*') if p.is_dir())
           version = json.loads((root/'version.json').read_text())['version']
-          with ZipFile(f'outputs/Moc_Deo_Con_v{version}_Windows_Pi.zip','w',ZIP_DEFLATED) as z:
+          with ZipFile(f'outputs/Moc_Deo_Con_v{version}_Linux_Pi.zip','w',ZIP_DEFLATED) as z:
               for p in root.rglob('*'):
                   if p.is_file(): z.write(p, Path(root.name)/p.relative_to(root))
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          if-no-files-found: error
+          path: |
+            outputs/*_Linux_Pi.zip
+            outputs/moc-deo-con-update.json
+  windows:
+    runs-on: windows-latest
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run build:exe
+      - run: npm test
+        env:
+          MOC_REQUIRE_EXE: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          if-no-files-found: error
+          path: outputs/MocDeoCon.exe
+  release:
+    if: github.ref_type == 'tag'
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
       - name: Publish tagged release
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             echo "Release already published; preserve existing assets."
           else
-            gh release create "$GITHUB_REF_NAME" outputs/Moc_Deo_Con_v*_Windows_Pi.zip outputs/moc-deo-con-update.json --verify-tag --title "Mốc Đèo Cón $GITHUB_REF_NAME" --notes-file local/release-notes.md
+            gh release create "$GITHUB_REF_NAME" dist/MocDeoCon.exe dist/*_Linux_Pi.zip dist/moc-deo-con-update.json --verify-tag --title "Mốc Đèo Cón $GITHUB_REF_NAME" --notes-file local/release-notes.md
           fi
-

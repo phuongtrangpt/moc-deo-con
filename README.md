@@ -2,6 +2,37 @@
 
 Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Windows hoặc Linux/Pi, điện thoại và tablet cùng truy cập bằng trình duyệt.
 
+## Mới trong v0.7.0
+
+- **Quầy thu ngân:** nhiều bàn chờ cùng lúc, phiếu tạm tính có mã vạch, quét phiếu để chốt đơn.
+- **Điện thoại phục vụ:** quét QR mở bàn, gọi món, gửi bếp, báo thanh toán.
+- **Bán lẻ** kiểu siêu thị, **phiếu bếp** qua máy in LAN, **ảnh món**, khổ giấy 80 mm hoặc 58 mm.
+
+## Mới trong v0.6.0
+
+- **QR ở bàn:** nhân viên quét để mở bàn, gọi món, gộp bàn. In tem 58 mm tại Quản trị → Bàn ăn.
+- **Tách bàn / tách món:** gỡ bàn gộp nhầm, hoặc tách vài món ra bill khác.
+
+## Mới trong v0.5.0
+
+- **Bán nhanh:** quét mã vạch bằng máy quét USB hoặc gõ tên; hàng tạp hóa và món ăn chung một đơn, quét lại thì tăng số lượng.
+- **Mã vạch:** dùng mã có sẵn trên bao bì; hàng không có mã thì tạo mã nội bộ và in tem 58 mm. Quét mã lạ sẽ hỏi thêm hàng mới.
+- **Máy tính chạy phần mềm bán hàng không cần mật khẩu;** Quản trị, doanh thu, công nợ và kho cần đăng nhập. Điện thoại và máy khác trong mạng luôn phải đăng nhập. Đổi tại Quản trị → Mật khẩu.
+- Quét mã vạch dùng được ở Bán hàng, Bán nhanh, Nhập hàng, Kiểm kho và Xuất hủy.
+- `MocDeoCon.exe` không còn cửa sổ đen. Tắt bằng **Quản trị → Tắt phần mềm**; nhật ký nằm ở `data/nhat-ky.txt`.
+
+## Mới trong v0.4.0
+
+- **Kho hàng:** nguyên liệu (g, ml, quả…), hàng bán lẻ (lon, gói…), nhập hàng quy đổi kg → g và thùng → lon, kiểm kho, xuất hủy, phiếu kho và báo cáo Xuất - Nhập - Tồn.
+- **Công thức:** mỗi món và topping trừ nguyên liệu theo định lượng khi thanh toán, kể cả đơn nợ lại. Hết tồn vẫn bán được kèm cảnh báo.
+- Nhập hàng có thể ghi luôn vào sổ Thu Chi. Ba quyền mới cho nhân viên: xem kho, nhập hàng, kiểm/hủy kho.
+
+## Mới trong v0.3.0
+
+- Windows chỉ cần một tệp `MocDeoCon.exe`: bấm đúp để mở máy chủ và trình duyệt, không cần cài Node.js.
+- Bấm mở lần nữa khi phần mềm đang chạy chỉ mở lại trang bán hàng, không chạy máy chủ thứ hai và không lùi phiên bản.
+- Tự sao lưu dữ liệu trước khi nâng cấp cấu trúc; nâng cấp lỗi thì hoàn tác toàn bộ.
+
 ## Mới trong v0.2.1
 
 - Đổi mật khẩu có xác nhận mật khẩu hiện tại; vô hiệu hóa phiên cũ trên các thiết bị khác.
@@ -10,7 +41,7 @@ Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Window
 
 ## Chức năng
 
-- Bàn ăn: trạng thái trống/đang phục vụ, gọi thêm món, chuyển/gộp bàn, đổi tên/thêm/ẩn bàn.
+- Bàn ăn: trạng thái trống/đang phục vụ, gọi thêm món, chuyển/gộp/tách bàn, quét QR bàn, đổi tên/thêm/ẩn bàn.
 - Tại quầy và mang đi, món chính/topping, giá riêng theo khách quen.
 - Thanh toán tiền mặt/chuyển khoản/kết hợp, bàn phím số, trả một phần và nợ lại.
 - Sổ công nợ, thu nợ theo bill, ghi thu chi và chốt tiền mặt.
@@ -21,16 +52,20 @@ Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Window
 
 ## Cài đặt nhanh
 
-1. Cài [Node.js 24](https://nodejs.org).
-2. Tải ZIP mới nhất ở [Releases](https://github.com/phuongtrangpt/moc-deo-con/releases/latest), giải nén vào thư mục cố định.
-3. Windows chạy `CHAY_WINDOWS.bat`; Linux/Pi chạy `node bootstrap.mjs`.
+1. Windows: **[tải MocDeoCon.exe bản mới nhất](https://github.com/phuongtrangpt/moc-deo-con/releases/latest/download/MocDeoCon.exe)**. Linux/Pi: tải tệp ZIP ở [Releases](https://github.com/phuongtrangpt/moc-deo-con/releases/latest).
+2. **Windows:** đặt `MocDeoCon.exe` vào thư mục cố định (ví dụ `D:\MocDeoCon`) rồi bấm đúp. Lần đầu chọn **Yes** để tạo quán mới. Tệp chưa ký số nên SmartScreen có thể hỏi: chọn *More info → Run anyway*.
+3. **Linux/Pi:** cài [Node.js 24](https://nodejs.org), giải nén ZIP và chạy `node bootstrap.mjs`.
 4. Mở `http://localhost:8099`, tự đặt mật khẩu cho `admin`.
-5. Điện thoại/tablet cùng mạng mở địa chỉ IP hiển thị trong cửa sổ máy chủ, cổng 8099.
+5. Điện thoại/tablet cùng mạng mở địa chỉ ghi trong **Quản trị → Máy chủ của quán**, cổng 8099.
 6. Quản trị: nhập món, bàn, tài khoản MB, tên chủ tài khoản và thêm nhân viên.
 
 Không có mật khẩu mặc định. Máy chủ phải luôn bật trong giờ bán hàng. Dữ liệu SQLite nằm trong `data`; không xóa hoặc ghi đè thư mục này.
 
 ## Nâng cấp
+
+**Chuyển sang `MocDeoCon.exe`:** đóng cửa sổ phần mềm cũ, chép `MocDeoCon.exe` vào đúng thư mục đang có `data`, rồi bấm đúp. Các lần sau vẫn cập nhật trong phần mềm.
+
+Trước khi nâng cấp cấu trúc dữ liệu, phần mềm tự lưu bản sao `data/backups/moc-deo-con-truoc-migrate-*.sqlite`.
 
 Từ v0.1 cần tải gói v0.2.0 một lần: dừng chương trình, sao lưu `data`, chép tệp chương trình mới và giữ nguyên `data`.
 
@@ -45,12 +80,14 @@ npm ci
 npm run build
 npm test
 npm run release:bundle
+npm run build:exe      # chỉ trên Windows, Node.js 24
+npm run db:generate    # sinh migration sau khi sửa db/schema.ts
 ```
 
-Đổi `lib/version.ts` và phiên bản `package.json` khi phát hành. Push tag `vX.Y.Z` trùng phiên bản đó để GitHub Actions kiểm tra và tạo Release với ZIP cài đặt và `moc-deo-con-update.json` dùng cho cập nhật online. Không đưa `data`, `.versions`, phiên đăng nhập hoặc mật khẩu lên kho mã.
+Đổi `lib/version.ts` và phiên bản `package.json` khi phát hành. Push tag `vX.Y.Z` trùng phiên bản đó để GitHub Actions kiểm tra và tạo Release với `MocDeoCon.exe`, ZIP cho Linux/Pi và `moc-deo-con-update.json` dùng cho cập nhật online. Không đưa `data`, `.versions`, phiên đăng nhập hoặc mật khẩu lên kho mã.
 
 Kho mã này chứa bộ chạy local; cấu hình triển khai cloud riêng không được đưa vào đây.
 
 ## Phạm vi
 
-Chưa có kho/giá vốn, tự đối soát ngân hàng, hoàn tiền hoặc ảnh hóa đơn. Chênh lệch thu chi không phải lợi nhuận theo giá vốn. QR ảnh cần Internet. In qua trình duyệt trên Windows cắm USB; chưa có agent in thẳng từ điện thoại ra USB. Chưa thử trên máy in và Pi 3 thật. Chỉ dùng HTTP trong LAN tin cậy; truy cập từ xa cần HTTPS/VPN.
+Chưa có giá vốn, tự đối soát ngân hàng, hoàn tiền hoặc ảnh hóa đơn. Chênh lệch thu chi không phải lợi nhuận theo giá vốn. QR ảnh cần Internet. In qua trình duyệt trên Windows cắm USB; chưa có agent in thẳng từ điện thoại ra USB. Chưa thử trên máy in và Pi 3 thật. Chỉ dùng HTTP trong LAN tin cậy; truy cập từ xa cần HTTPS/VPN.

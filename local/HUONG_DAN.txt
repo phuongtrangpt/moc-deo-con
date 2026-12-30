@@ -108,3 +108,92 @@ CẬP NHẬT v0.2.2 — QR TRÊN BILL
 - Bill đã trả đủ vẫn có QR tổng bill và nhãn ĐÃ THANH TOÁN / không chuyển tiền lại.
 - Bill còn nợ in QR theo phần còn thiếu.
 - Nút In chờ ảnh QR tải xong; khi lỗi mạng bấm Thử lại, tránh in thiếu mã.
+
+CẬP NHẬT v0.3.0 — MỞ PHẦN MỀM BẰNG MocDeoCon.exe
+- Windows: bấm đúp MocDeoCon.exe. Không cần cài Node.js hoặc chạy CHAY_WINDOWS.bat.
+- Từ v0.5.0 không còn cửa sổ đen. Muốn tắt: Quản trị → Tắt phần mềm.
+- Bấm mở lần nữa khi đang chạy: chỉ mở thêm một tab bán hàng, không chạy hai máy chủ.
+- Chuyển từ bản cũ: đóng cửa sổ cũ, chép MocDeoCon.exe vào ĐÚNG thư mục đang có data.
+- Nếu phần mềm hỏi "Tạo quán mới tại đây?" mà quán đã có dữ liệu: trả lời K,
+  vì MocDeoCon.exe đang nằm sai thư mục. Dữ liệu cũ không bị mất.
+- Windows có thể hiện cảnh báo SmartScreen do tệp chưa ký số: More info → Run anyway.
+- Trước khi nâng cấp cấu trúc dữ liệu, phần mềm tự lưu bản sao trong data/backups,
+  tên bắt đầu bằng moc-deo-con-truoc-migrate. Các bản sao này không tự xóa.
+- Linux/Pi vẫn dùng: node bootstrap.mjs
+
+CẬP NHẬT v0.4.0 — KHO HÀNG VÀ CÔNG THỨC
+Làm lần đầu, theo thứ tự:
+ 1. Kho hàng → Nguyên liệu: thêm thịt, cá, rau... Đơn vị gốc là đơn vị nhỏ nhất (g, ml, quả).
+ 2. Quản trị → Thực đơn: sửa từng món. "Món chế biến" thì nhập công thức cho 1 phần,
+    ví dụ Bò xào đĩa to = 300 g thịt bò. Nước ngọt, bim bim chọn "Hàng bán lẻ".
+ 3. Kho hàng → Kiểm kho: nhập số đang có thật để làm tồn ban đầu.
+Hằng ngày:
+- Kho hàng → Nhập hàng: chọn hàng, số lượng, đơn vị (kg, thùng...), số tiền.
+  Tích "Ghi vào sổ Thu Chi" thì không cần ghi thu chi thêm lần nữa.
+- Thanh toán xong là tự trừ kho, kể cả đơn nợ lại. Đơn đang mở chưa trừ kho.
+- Hết hàng vẫn bán được, phần mềm chỉ cảnh báo và kho sẽ âm.
+- Cuối ngày: Xuất hủy (hỏng, đổ vỡ) và Kiểm kho. Báo cáo có tồn đầu, nhập, bán, hao hụt, tồn cuối.
+- Số lượng: 1,5 kg là một cân rưỡi; 10.000 g là mười nghìn gam.
+- Phiếu ghi sai: Phiếu kho → mở phiếu → Đảo phiếu, rồi nhập lại. Không sửa hoặc xóa phiếu.
+- Món chưa có công thức vẫn bán như trước, không trừ kho.
+- Cấp quyền kho cho nhân viên tại Quản trị → Tài khoản.
+
+CẬP NHẬT v0.5.0 — BÁN NHANH VÀ MÃ VẠCH
+- Máy quét USB: cắm vào máy tính, mở "Bán nhanh" rồi quét. Không cần cài thêm gì.
+  Nếu quét ra số nhưng không vào đơn, hãy chỉnh máy quét tự gửi phím Enter sau mỗi mã.
+- Quét mã chưa có: chọn "Thêm hàng mới với mã này", hoặc gán cho hàng đã có.
+- Món ăn không có mã: gõ tên trong ô quét rồi chọn. Tất cả nằm chung một đơn.
+- Hàng không có mã trên bao bì: Quản trị → Thực đơn → In tem → Tạo mã nội bộ.
+  Khi in tem chọn khổ giấy 58 mm, tỷ lệ 100%, lề Không. In thử 1 tem và quét thử trước.
+- Máy tính chạy phần mềm bán hàng không cần mật khẩu. Bấm Quản trị mới phải
+  đăng nhập (tên: admin). Điện thoại, máy khác trong mạng luôn phải đăng nhập.
+  Xong việc quản trị, bấm nút đăng xuất ở góc dưới menu để khóa lại.
+  Muốn máy tính cũng phải đăng nhập: Quản trị → Mật khẩu.
+- Kho hàng → Nhập hàng: quét mã để thêm dòng, quét lại thì cộng 1, rồi nhập thành tiền.
+  Kiểm kho: quét mã, con trỏ nhảy vào ô số của mặt hàng đó.
+- Kho hàng → Tồn kho: bấm Sửa để đổi tên, giá, mã vạch; bấm Sửa tồn để đổi số lượng.
+- Tắt phần mềm: Quản trị → Tắt phần mềm. Đóng trình duyệt thì máy chủ vẫn chạy.
+- Phần mềm báo lỗi: xem tệp data\nhat-ky.txt.
+
+CẬP NHẬT v0.6.0 — QR Ở BÀN, GỘP VÀ TÁCH BÀN
+- In tem: Quản trị → Bàn ăn → In tem QR. Khổ 58 mm, tỷ lệ 100%, lề Không. In thử 1 tem trước.
+  Kiểm tra ô "Địa chỉ máy chủ" là địa chỉ điện thoại đang mở được, ví dụ http://192.168.1.10:8099.
+  Nên đặt IP cố định cho máy tính trong modem Wi-Fi để tem không phải in lại.
+- Nhân viên đăng nhập trên điện thoại một lần, sau đó quét tem bằng ứng dụng Camera,
+  hoặc bấm Quét QR bàn trong phần mềm rồi chụp tem.
+- Quét bàn trống: mở bàn và vào chọn món. Quét bàn đang có khách: mở lại đơn của bàn đó.
+- Gộp bàn: mở đơn → Gộp thêm bàn → quét bàn kế tiếp. Quét bàn thứ 3 thì bấm Gộp thêm bàn lần nữa.
+  Đơn khác khách hàng không gộp được, để đúng công nợ.
+- Gộp nhầm hoặc khách trả riêng: mở đơn → Tách bàn / món → chọn nơi tách sang và số món.
+- Mở nhầm bàn, chưa gọi món: mở đơn → Trả bàn trống.
+- Mất tem hoặc nghi bị chụp lại: In tem QR → chọn bàn → Đổi mã mới, rồi in và dán lại.
+- Khách quét mã không mở được bàn. Mã chỉ dùng được sau khi nhân viên đăng nhập.
+
+CẬP NHẬT v0.7.0 — QUẦY THU NGÂN, BÁN LẺ VÀ MÁY IN BẾP
+LÀM NGAY SAU KHI CẬP NHẬT
+- Quản trị → Máy in: khổ giấy mặc định là 80 mm. Máy in 58 mm thì chọn lại 58 mm.
+- Trong Windows, đặt khổ giấy của máy in bill đúng cuộn đang dùng (80 mm hoặc 58 mm).
+Tại quầy (máy tính)
+- Bàn & thu ngân: bàn xếp theo Chờ thanh toán (cam), Đã in tạm tính (xanh dương), Đang phục vụ.
+- In tạm tính: khách kiểm tra và quét QR. Bàn vẫn mở, chưa trừ kho, chưa tính doanh thu.
+- Khách trả tiền: quét mã vạch trên phiếu, chọn hình thức, nhấn F9 để thu tiền và in hóa đơn.
+- Không cần phiếu nháp: bấm "Thanh toán luôn & In bill".
+- Bàn gọi thêm món sau khi in: phiếu cũ hết hiệu lực, quét vào sẽ được nhắc in lại.
+- Ghi nợ: chọn khách cho đơn, rồi nhập mật khẩu người được phép cho nợ.
+- Bán lẻ: quét hàng, nhập tiền khách đưa, nhấn F9.
+- In không hiện hộp thoại: tạo lối tắt mở Chrome với
+  chrome.exe --kiosk-printing --user-data-dir="%LOCALAPPDATA%\MocDeoCon-Quay" http://localhost:8099
+  và đặt máy in bill làm máy in mặc định của Windows.
+Trên điện thoại
+- Quét QR mở bàn → chọn món → Gửi bếp → Báo thanh toán. Điện thoại không thu tiền, không in.
+- Máy thu ngân thứ hai: Quản trị → Tài khoản → bật "Thu ngân trên máy khác".
+Máy in bếp (máy in nhiệt có cổng mạng LAN)
+- Đặt IP cố định cho máy in, vào Quản trị → Máy in, nhập IP, cổng 9100, lưu rồi bấm In thử phiếu bếp.
+- Chỉ in món mới; bớt hoặc xóa món đã gửi thì in [HỦY MÓN], đổi ghi chú thì in [SỬA MÓN].
+- Món chế biến mặc định có in, hàng bán lẻ thì không. Đổi từng món tại Thực đơn & topping.
+- Máy in tắt hoặc hết giấy: màn hình báo đỏ, phiếu tự in lại trong 30 phút, sau đó cần bấm In lại.
+- Phiếu ghi "IN LẠI, có thể đã ra phiếu trước đó": kiểm tra kẻo làm trùng món.
+Bắt buộc quét QR mở bàn
+- Dán tem QR lên mọi bàn trước, rồi bật tại Quản trị → Bàn ăn. Chủ quán vẫn mở tay được.
+Ảnh món
+- Quản trị → Thực đơn & topping → Chỉnh sửa → Chụp / chọn ảnh. Ảnh nằm trong data\uploads\items.

@@ -1,2 +1,2 @@
-export const VERSION='0.2.2';
+export const VERSION='0.7.0';
 export const RELEASE_REPOSITORY='phuongtrangpt/moc-deo-con';
