@@ -210,3 +210,7 @@ CẬP NHẬT v0.8.0 — QUÉT MÃ BẰNG CAMERA TRỰC TIẾP
 - Đổi địa chỉ IP không phải cài lại chứng chỉ, nhưng tem QR cũ phải in lại. Nên đặt IP cố định.
 - Thư mục data/certs chứa khóa riêng của quán, không gửi cho người khác. Mất thư mục này thì
   phải cài lại chứng chỉ trên các điện thoại.
+
+CẬP NHẬT v0.8.1 — THƯ VIỆN HÌNH CÓ SẴN
+- Quản trị → Thực đơn & topping → Thêm món hoặc Chỉnh sửa → Chọn từ thư viện có sẵn.
+- Chọn theo nhóm hoặc gõ tên để tìm, chạm vào hình rồi bấm Lưu. Dùng được khi không có mạng.

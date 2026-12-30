@@ -82,6 +82,7 @@ The layout looks like Next.js on Cloudflare (`app/page.tsx`, `app/api/data/route
 - The page has two dialog layers: `modal` for forms and `pay` above it for checkout and bills, so scanning a bill never destroys a half-filled form. Unsaved orders are kept per table in `parked`.
 - Clients poll with `?tag=`; `stampOf()` must cover everything `view()` returns that can change without a new `revision` (print jobs, `item_details`).
 - Kitchen tickets: `lib/kitchen.ts` compares lines with `line.sent`, `print_jobs` rows are saved in the same batch as the order, and `local/kitchen-printer.ts` sends them over TCP as pictures drawn by `lib/escpos.ts` with the generated `lib/kitchen-font.ts` (`local/make-kitchen-font.mjs`).
+- Library pictures are SVGs in `lib/food-icons.ts`, stored as `icon:<key>` where a photo has its file name, and shown through `photoUrl()`. Never rename or remove a published key.
 - Item pictures are files in `data/uploads/items`; the name and the kitchen flag are in `item_details`, not on the item.
 
 ### Styles

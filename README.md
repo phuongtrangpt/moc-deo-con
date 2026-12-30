@@ -2,7 +2,11 @@
 
 Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Windows hoặc Linux/Pi, điện thoại và tablet cùng truy cập bằng trình duyệt.
 
-## Mới trong v0.8.0
+## Mới trong v0.8.1
+
+- **Thư viện 92 hình món ăn, đồ uống, tạp hóa** có sẵn, không cần Internet: form thêm/sửa món → Chọn từ thư viện có sẵn.
+
+## Từ v0.8.0
 
 - **Quét mã bằng camera trực tiếp** trên điện thoại: QR bàn và mã vạch hàng (mã vạch: chỉ Android).
 - **HTTPS nội bộ** cổng 8443, bật sẵn. Cài chứng chỉ cho điện thoại tại Quản trị → Thông tin quán → Máy chủ của quán.

@@ -8,7 +8,7 @@ import {kitchenPrinter} from '../../../local/kitchen-printer';
 import {dropImage,storeImage} from '../../../local/item-images';
 export {IMAGE_LIMIT,serveImage} from '../../../local/item-images';
 import {can,counterUser} from '../../../lib/permissions';
-import {VERSION} from '../../../lib/version';import {cleanSizes,type Size} from '../../../lib/sizes';
+import {VERSION} from '../../../lib/version';import {ICON,isIcon} from '../../../lib/food-icons';import {cleanSizes,type Size} from '../../../lib/sizes';
 import {env} from 'cloudflare:workers';
 import {initial,defaultTables,apply,orderAt,visible,type State,type User} from '../../../lib/domain';
 const json=(x:any,status=200,headers:any={})=>Response.json(x,{status,headers:{'Cache-Control':'no-store',...headers}});
@@ -166,7 +166,8 @@ export async function itemImage(req:Request,data:string){
  const {s}=await read(),u=await user(req,s);if(!u)return json({error:'Phiên đăng nhập đã hết. Hãy đăng nhập lại.'},401);if(!can(u,'manageMenu'))return json({error:'Bạn chưa được cấp quyền quản lý món'},403);
  const itemId=new URL(req.url).searchParams.get('item')||'';if(!s.items.some(i=>i.id===itemId))return json({error:'Không tìm thấy món'},404);
  try{
-  const bytes=new Uint8Array(await req.arrayBuffer()),old=(await readDetails(env.DB)).find(d=>d.itemId===itemId)?.image,image=bytes.length?await storeImage(data,bytes):null;
+  const icon=new URL(req.url).searchParams.get('icon');if(icon!==null&&!isIcon(ICON+icon))throw Error('Không có hình này trong thư viện');
+  const bytes=new Uint8Array(await req.arrayBuffer()),old=(await readDetails(env.DB)).find(d=>d.itemId===itemId)?.image,image=icon!==null?ICON+icon:bytes.length?await storeImage(data,bytes):null;
   try{detailStatement(env.DB,itemId,{image}).run()}catch(e){await dropImage(data,image);throw e}
   await dropImage(data,old);return json({image});
  }catch(e:any){return json({error:e.message||'Không lưu được ảnh'},400)}

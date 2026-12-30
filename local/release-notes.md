@@ -1,4 +1,9 @@
-## Mốc Đèo Cón v0.8.0 — Quét mã bằng camera trực tiếp
+## Mốc Đèo Cón v0.8.1 — Thư viện hình món ăn có sẵn
+
+- **92 hình có sẵn** cho món ăn, rau củ, đồ uống và hàng tạp hóa, chia 5 nhóm, dùng được khi không có Internet.
+- Trong form thêm/sửa món, bấm **Chọn từ thư viện có sẵn**, gõ tên để tìm (bò, cá, bia, rau…) rồi chạm để chọn. Ảnh đã chụp trước đây vẫn giữ nguyên.
+
+### Từ v0.8.0
 
 - **Quét QR bàn tức thì:** bấm **Quét QR** là camera mở ngay, đưa mã vào khung là vào bàn. Không cần chụp ảnh; nút **Chọn / chụp ảnh** vẫn có để dự phòng.
 - **Quét mã vạch hàng hóa bằng điện thoại Android** ngay trong ô tìm món. iPhone hiện chỉ quét được QR bàn.

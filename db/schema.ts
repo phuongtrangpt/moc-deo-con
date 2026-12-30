@@ -72,7 +72,7 @@ export const tableQr = sqliteTable('table_qr', {
 /** Extra menu settings, kept apart from the item because versions up to 0.2.2 drop fields they do not know. */
 export const itemDetails = sqliteTable('item_details', {
   itemId: text('item_id').primaryKey(),
-  /** File name in data/uploads/items. */
+  /** File name in data/uploads/items, or 'icon:<key>' from lib/food-icons.ts. */
   image: text('image'),
   /** null: decided by the kind of item. */
   kitchen: integer('kitchen', { mode: 'boolean' }),
