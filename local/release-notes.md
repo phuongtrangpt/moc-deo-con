@@ -1,5 +1,15 @@
-## Mốc Đèo Cón v0.7.0 — Quầy thu ngân, bán lẻ và máy in bếp
+## Mốc Đèo Cón v0.8.0 — Quét mã bằng camera trực tiếp
 
+- **Quét QR bàn tức thì:** bấm **Quét QR** là camera mở ngay, đưa mã vào khung là vào bàn. Không cần chụp ảnh; nút **Chọn / chụp ảnh** vẫn có để dự phòng.
+- **Quét mã vạch hàng hóa bằng điện thoại Android** ngay trong ô tìm món. iPhone hiện chỉ quét được QR bàn.
+- **Chọn món có bước xác nhận trên điện thoại:** chạm vào món hiện bảng chọn cỡ, số lượng rồi mới bấm OK.
+- **Món có nhiều cỡ** (đĩa to, đĩa nhỏ…) với giá riêng: đặt tại **Quản trị → Thực đơn & topping**. Cỡ hiện trên phiếu bếp và bill.
+- **HTTPS nội bộ (cổng 8443), bật sẵn:** điện thoại chỉ cho mở camera trên trang bảo mật. Vào **Quản trị → Thông tin quán → Máy chủ của quán**, quét mã QR để cài chứng chỉ một lần cho mỗi máy. Chưa cài vẫn dùng được: khi thấy cảnh báo chọn Nâng cao → Tiếp tục.
+- Tem QR in mới dùng địa chỉ https. Tem cũ vẫn dùng được.
+- **Chữ và nút to hơn 30%**, ảnh món nhỏ gọn cạnh tên. Bill và tem in không đổi.
+- Tên đăng nhập nhân viên gõ chữ hoa, có dấu hay khoảng trắng đều được, phần mềm tự chuyển về dạng chuẩn.
+
+### Từ v0.7.0
 - **Nhiều bàn chờ thanh toán cùng lúc:** in phiếu tạm tính có QR và mã vạch, rồi quét mã trên phiếu ở bất kỳ màn hình nào để chốt đơn. Khách vội thì bấm **Thanh toán luôn & In bill**.
 - **Điện thoại chỉ để phục vụ:** quét QR mở bàn, gọi món, gửi bếp, báo thanh toán. Quầy nhận thông báo kèm âm báo.
 - **Tiền được thu tại máy tính ở quầy** hoặc bằng tài khoản chủ quán. Máy thu ngân thứ hai cần quyền **Thu ngân trên máy khác**.

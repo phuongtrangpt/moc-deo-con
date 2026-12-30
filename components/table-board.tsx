@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';import {Package,QrCode} from 'lucide-react';import {orderAt,type DiningTable,type Order} from '../lib/domain';import {STATES,minutes,nameOf,stateOf} from './cashier';
-const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+' ₫';
+const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+'\u00a0₫';
 /** Waiter's phone: scan a table, or go back to one that is open. */
 export default function TableBoard({tables,orders,drafts,qrOnly,onSelect,onOrder,onTakeaway,onScan}:any){
  const [empties,setEmpties]=useState(false),open:Order[]=orders.filter((o:Order)=>o.status==='open').sort((a:Order,b:Order)=>nameOf(a).localeCompare(nameOf(b),'vi',{numeric:true})),free:DiningTable[]=tables.filter((t:DiningTable)=>t.active&&!orderAt(open,t.id));

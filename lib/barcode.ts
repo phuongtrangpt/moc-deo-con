@@ -2,6 +2,8 @@
 const INTERNAL='20';
 export const eanCheck=(digits:string)=>String((10-[...digits].reduce((v,d,i)=>v+Number(d)*(i%2?3:1),0)%10)%10);
 export const isEan13=(code:string)=>/^\d{13}$/.test(code)&&eanCheck(code.slice(0,12))===code[12];
+/** EAN-13, UPC-A and EAN-8 end in a check digit, which exposes most misread codes. */
+export const isGoodsCode=(code:string)=>/^(\d{8}|\d{12,13})$/.test(code)&&eanCheck(code.slice(0,-1).padStart(12,'0'))===code.at(-1);
 /** One product, one spelling: scanners report UPC-A with or without its leading zero. */
 export const canonicalBarcode=(code:string)=>{const c=code.trim();return /^\d{12}$/.test(c)?'0'+c:c};
 export function nextInternalBarcode(existing:Iterable<string|null>){

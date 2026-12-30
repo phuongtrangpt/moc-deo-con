@@ -63,8 +63,8 @@ export function planItemStock(inv:Inventory,itemId:string,input:any){const plan=
 /** Goods leaving stock for an order. Topping recipes count once per portion. */
 export function orderUsage(inv:Inventory,order:Order){
  const used=new Map<string,number>(),take=(id:string,qty:number)=>used.set(id,(used.get(id)||0)+qty);
- const consume=(itemId:string,portions:number)=>{const p=inv.products.get(itemId);if(!p)return;if(p.kind==='RETAIL')take(p.id,portions);else if(p.kind==='DISH')for(const r of p.recipe)take(r.ingredientId,r.qty*portions)};
- for(const l of order.lines){consume(l.itemId,l.qty);for(const t of l.toppings)consume(t.id,l.qty)}
+ const consume=(itemId:string,portions:number,share=100)=>{const p=inv.products.get(itemId);if(!p)return;if(p.kind==='RETAIL')take(p.id,portions);else if(p.kind==='DISH')for(const r of p.recipe)take(r.ingredientId,Math.round(r.qty*portions*share/100))};
+ for(const l of order.lines){consume(l.itemId,l.qty,l.portion);for(const t of l.toppings)consume(t.id,l.qty)}
  return used;
 }
 export function planSale(inv:Inventory,order:Order,u:User,now:string){

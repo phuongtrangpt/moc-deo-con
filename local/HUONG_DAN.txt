@@ -11,7 +11,7 @@ MỐC ĐÈO CÓN — SỔ QUÁN v0.2.0
 - Điện thoại/tablet cùng mạng Wi-Fi: mở địa chỉ IP được in trong cửa sổ chạy.
 - Nếu Windows hỏi tường lửa, chỉ cho phép trên mạng riêng của quán.
 - Nếu không vào được từ điện thoại: kiểm tra mạng khách có cách ly thiết bị hay không,
-  và quyền truy cập TCP 8099 trên máy chủ.
+  và quyền truy cập TCP 8099, 8443 trên máy chủ.
 - Không tắt hoặc cho máy chủ ngủ khi đang bán hàng.
 - Các thiết bị cập nhật khoảng 6 giây/lần. Thiết bị mất kết nối không thể lưu đơn.
 
@@ -56,7 +56,7 @@ MỐC ĐÈO CÓN — SỔ QUÁN v0.2.0
 - Trong thư mục gói: node bootstrap.mjs
 - Hoặc dùng Docker:
   docker build -t moc-deo-con .
-  docker run -d --name moc-deo-con --restart unless-stopped -p 8099:8099 -v moc-deo-con-data:/data moc-deo-con
+  docker run -d --name moc-deo-con --restart unless-stopped -p 8099:8099 -p 8443:8443 -v moc-deo-con-data:/data moc-deo-con
 - Không cần npm install cho gói đã đóng gói này.
 - Chưa thử trên Pi 3 thật. Hãy thử trước khi dùng làm máy chủ chính.
 - Máy in USB vẫn cần cài đặt/hệ thống in phù hợp; Docker này không tự cấp quyền USB.
@@ -157,10 +157,10 @@ CẬP NHẬT v0.5.0 — BÁN NHANH VÀ MÃ VẠCH
 
 CẬP NHẬT v0.6.0 — QR Ở BÀN, GỘP VÀ TÁCH BÀN
 - In tem: Quản trị → Bàn ăn → In tem QR. Khổ 58 mm, tỷ lệ 100%, lề Không. In thử 1 tem trước.
-  Kiểm tra ô "Địa chỉ máy chủ" là địa chỉ điện thoại đang mở được, ví dụ http://192.168.1.10:8099.
+  Kiểm tra ô "Địa chỉ máy chủ" là địa chỉ điện thoại đang mở được, ví dụ https://192.168.1.10:8443.
   Nên đặt IP cố định cho máy tính trong modem Wi-Fi để tem không phải in lại.
 - Nhân viên đăng nhập trên điện thoại một lần, sau đó quét tem bằng ứng dụng Camera,
-  hoặc bấm Quét QR bàn trong phần mềm rồi chụp tem.
+  hoặc bấm Quét QR bàn trong phần mềm rồi đưa camera vào tem.
 - Quét bàn trống: mở bàn và vào chọn món. Quét bàn đang có khách: mở lại đơn của bàn đó.
 - Gộp bàn: mở đơn → Gộp thêm bàn → quét bàn kế tiếp. Quét bàn thứ 3 thì bấm Gộp thêm bàn lần nữa.
   Đơn khác khách hàng không gộp được, để đúng công nợ.
@@ -197,3 +197,16 @@ Bắt buộc quét QR mở bàn
 - Dán tem QR lên mọi bàn trước, rồi bật tại Quản trị → Bàn ăn. Chủ quán vẫn mở tay được.
 Ảnh món
 - Quản trị → Thực đơn & topping → Chỉnh sửa → Chụp / chọn ảnh. Ảnh nằm trong data\uploads\items.
+
+CẬP NHẬT v0.8.0 — QUÉT MÃ BẰNG CAMERA TRỰC TIẾP
+- Trên máy tính: Quản trị → Thông tin quán → Máy chủ của quán. Dùng camera điện thoại quét mã QR
+  "Cài chứng chỉ bảo mật cho điện thoại" rồi làm theo hướng dẫn. Mỗi điện thoại làm một lần.
+- Không cài cũng được: mở https://ĐỊA-CHỈ-IP:8443, thấy cảnh báo thì chọn Nâng cao → Tiếp tục.
+- Lần đầu quét, điện thoại hỏi quyền Camera: chọn Cho phép.
+- Chọn món trên điện thoại: chạm món → chọn cỡ, số lượng → OK.
+- Món có nhiều cỡ: Quản trị → Thực đơn & topping → Chỉnh sửa → Món có nhiều cỡ. Ghi tên và giá từng cỡ.
+- Quét mã vạch: để mã gọn trong khung, cách khoảng 15 cm, giữ yên một chút.
+- Android quét được QR bàn và mã vạch hàng. iPhone quét được QR bàn.
+- Đổi địa chỉ IP không phải cài lại chứng chỉ, nhưng tem QR cũ phải in lại. Nên đặt IP cố định.
+- Thư mục data/certs chứa khóa riêng của quán, không gửi cho người khác. Mất thư mục này thì
+  phải cài lại chứng chỉ trên các điện thoại.

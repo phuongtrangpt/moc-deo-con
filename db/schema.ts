@@ -76,6 +76,8 @@ export const itemDetails = sqliteTable('item_details', {
   image: text('image'),
   /** null: decided by the kind of item. */
   kitchen: integer('kitchen', { mode: 'boolean' }),
+  /** Sizes with their own prices; null or empty: one size. */
+  sizes: text('sizes', { mode: 'json' }).$type<import('../lib/sizes').Size[]>(),
   updated: text('updated').notNull(),
 });
 /** Kitchen tickets, saved together with the order so that none is lost while the printer is off. */

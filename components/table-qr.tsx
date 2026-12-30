@@ -1,36 +1,20 @@
 'use client';
-import {useRef,useState} from 'react';import {Camera,Printer,Minus,Plus,RefreshCw} from 'lucide-react';import jsQR from 'jsqr';import {QrCode} from './print';
+import {useState} from 'react';import {Printer,Minus,Plus,RefreshCw} from 'lucide-react';import LiveScan from './live-scan';import {QrCode} from './print';
 import {orderAt,sum,tableIds,type Line,type Order} from '../lib/domain';
-const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+' ₫';
+const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+'\u00a0₫';
 /** Stickers hold a link; only the code in it matters, so they keep working in the app after the address changes. */
 export const tokenOf=(text:string)=>text.match(/[?&]table=([a-z0-9]{16,40})\b/i)?.[1]||'';
-async function readPhoto(file:File){
- const image=await createImageBitmap(file);
- for(const size of [900,1600,500]){
-  const scale=Math.min(1,size/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
-  const c=canvas.getContext('2d',{willReadFrequently:true})!;c.drawImage(image,0,0,canvas.width,canvas.height);const pixels=c.getImageData(0,0,canvas.width,canvas.height),found=jsQR(pixels.data,canvas.width,canvas.height);if(found?.data)return found.data;
- }
- return '';
-}
-/** Browsers give live camera access only to https pages, so on the shop's network this takes a photo instead. */
+/** Opens the table as soon as its code is in view. */
 export function ScanTable({joining,busy,onToken}:any){
- const file=useRef<HTMLInputElement>(null),[error,setError]=useState(''),[reading,setReading]=useState(false);
- async function read(f?:File){
-  if(!f)return;setError('');setReading(true);
-  try{const text=await readPhoto(f),token=tokenOf(text);if(token)onToken(token);else setError(text?'Đây không phải mã QR bàn của quán.':'Chưa đọc được mã. Hãy chụp gần hơn, đủ sáng và thẳng mã QR.')}catch{setError('Không đọc được ảnh. Hãy chụp lại.')}finally{setReading(false);if(file.current)file.current.value=''}
- }
  return <><h2>{joining?'Gộp thêm bàn vào '+joining:'Quét QR bàn'}</h2><p>{joining?'Quét mã trên bàn muốn gộp. Các bàn sẽ dùng chung một bill.':'Bàn trống sẽ được mở. Bàn đang có khách sẽ mở lại đơn của bàn đó.'}</p>
-  <input ref={file} type="file" accept="image/*" capture="environment" hidden onChange={e=>read(e.target.files?.[0])}/>
-  <button type="button" className="primary wide scan-photo" disabled={busy||reading} onClick={()=>file.current?.click()}><Camera size={22}/>{reading?'Đang đọc mã…':'Chụp mã QR'}</button>
-  {error&&<div className="error">{error}</div>}
-  <p className="muted">Có thể dùng luôn ứng dụng Camera của điện thoại để quét{joining?' trong 3 phút tới':''}, hoặc máy quét USB loại đọc được QR.</p></>;
+  <LiveScan busy={busy} accept={text=>!!tokenOf(text)} onCode={text=>onToken(tokenOf(text))} wrong="Đây không phải mã QR bàn của quán."/></>;
 }
 export function TableQrLabels({tables,tokens,first,urls,busy,onReset,paper=80}:any){
  const ready=tables.filter((t:any)=>t.active&&tokens?.[t.id]),[pick,setPick]=useState(first||''),[base,setBase]=useState(urls[0]||''),[ask,setAsk]=useState(false);const list=pick?ready.filter((t:any)=>t.id===pick):ready,address=base.trim().replace(/\/+$/,'');
  return <><h2 className="no-print">In tem QR bàn</h2><div className="no-print"><label>Bàn<select value={pick} onChange={e=>{setPick(e.target.value);setAsk(false)}}><option value="">Tất cả {ready.length} bàn</option>{ready.map((t:any)=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-   <label>Địa chỉ máy chủ của quán<input list="qr-urls" value={base} placeholder="http://192.168.1.10:8099" onChange={e=>setBase(e.target.value)}/><datalist id="qr-urls">{urls.map((u:string)=><option key={u} value={u}/>)}</datalist></label>
+   <label>Địa chỉ máy chủ của quán<input list="qr-urls" value={base} placeholder="https://192.168.1.10:8443" onChange={e=>setBase(e.target.value)}/><datalist id="qr-urls">{urls.map((u:string)=><option key={u} value={u}/>)}</datalist></label>
    <p className="muted">Nên đặt IP cố định cho máy tính trong cài đặt modem Wi-Fi. Nếu địa chỉ đổi, camera điện thoại không mở được tem cũ, nhưng nút Quét QR bàn trong phần mềm vẫn đọc được.</p></div>
-  {/^https?:\/\/[^\s/]+$/.test(address)?<div id="print-bill" className="bill labels">{list.map((t:any,i:number)=><div className={'label qr-label'+(i?' label-more':'')} key={t.id}><strong>{t.name}</strong><QrCode text={address+'/scan?table='+tokens[t.id]} max={paper===58?44:60} label="Mã QR bàn"/><span>Mã dành cho nhân viên</span></div>)}</div>:<div className="error no-print">Hãy nhập địa chỉ dạng http://192.168.1.10:8099</div>}
+  {/^https?:\/\/[^\s/]+$/.test(address)?<div id="print-bill" className="bill labels">{list.map((t:any,i:number)=><div className={'label qr-label'+(i?' label-more':'')} key={t.id}><strong>{t.name}</strong><QrCode text={address+'/scan?table='+tokens[t.id]} max={paper===58?44:60} label="Mã QR bàn"/><span>Mã dành cho nhân viên</span></div>)}</div>:<div className="error no-print">Hãy nhập địa chỉ dạng https://192.168.1.10:8443</div>}
   <button type="button" className="primary wide no-print" disabled={!list.length} onClick={()=>window.print()}><Printer size={18}/>In {list.length} tem (giấy {paper} mm)</button>
   {pick&&<div className="no-print">{ask?<div className="info-note">Tem đang dán ở bàn này sẽ không dùng được nữa.<div className="modal-actions"><button type="button" className="secondary" onClick={()=>setAsk(false)}>Không</button><button type="button" className="primary" disabled={busy} onClick={async()=>{await onReset(pick);setAsk(false)}}>Đồng ý đổi mã</button></div></div>:<button type="button" className="text-button" onClick={()=>setAsk(true)}><RefreshCw size={14}/> Đổi mã mới cho bàn này</button>}</div>}</>;
 }

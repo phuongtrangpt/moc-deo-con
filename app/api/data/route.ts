@@ -1,4 +1,4 @@
-import {normalizePermissions} from '../../../lib/permissions';
+import {normalizePermissions} from '../../../lib/permissions';import {loginName} from '../../../lib/username';
 import {STOCK_ACTIONS,applyStock,available,isDay,planItemStock,planSale,productList,type Inventory,type Plan} from '../../../lib/inventory';
 import {readInventory,planStatements,stockDocumentList,stockReport} from '../../../db/inventory';
 import {tableByToken,tableTokens,tokenStatements} from '../../../db/tables';
@@ -8,7 +8,7 @@ import {kitchenPrinter} from '../../../local/kitchen-printer';
 import {dropImage,storeImage} from '../../../local/item-images';
 export {IMAGE_LIMIT,serveImage} from '../../../local/item-images';
 import {can,counterUser} from '../../../lib/permissions';
-import {VERSION} from '../../../lib/version';
+import {VERSION} from '../../../lib/version';import {cleanSizes,type Size} from '../../../lib/sizes';
 import {env} from 'cloudflare:workers';
 import {initial,defaultTables,apply,orderAt,visible,type State,type User} from '../../../lib/domain';
 const json=(x:any,status=200,headers:any={})=>Response.json(x,{status,headers:{'Cache-Control':'no-store',...headers}});
@@ -33,7 +33,7 @@ async function save(s:State,rev:number,records:Map<string,string>,plan?:Plan,ext
 const stampOf=(rev:number,req:Request)=>[VERSION,rev,detailStamp(env.DB),atCounter(req)?1:0].join('~');
 async function view(s:State,u:User,req:Request){
  const inv=await readInventory(env.DB),details=await readDetails(env.DB);
- return {...visible(s,u),cashier:mayTakeMoney(req,u),atCounter:atCounter(req),kitchen:!!s.settings.kitchen?.on,printJobs:can(u,'sell')?await troubledJobs(env.DB):[],images:Object.fromEntries(details.flatMap(d=>d.image?[[d.itemId,d.image]]:[])),...(can(u,'manageMenu')?{cooks:Object.fromEntries(s.items.map(i=>[i.id,cooksOf(inv,details)(i.id)]))}:{}),available:can(u,'sell')?available(inv):{},barcodes:Object.fromEntries([...inv.products.values()].flatMap(p=>p.barcode?[[p.barcode,p.id]]:[])),retail:[...inv.products.values()].filter(p=>p.kind==='RETAIL').map(p=>p.id),...(can(u,'viewStock')||can(u,'manageMenu')?{inventory:{products:productList(inv,s)}}:{}),...(can(u,'manageTables')?{tableQr:await tableTokens(env.DB)}:{})};
+ return {...visible(s,u),cashier:mayTakeMoney(req,u),atCounter:atCounter(req),kitchen:!!s.settings.kitchen?.on,printJobs:can(u,'sell')?await troubledJobs(env.DB):[],sizes:sizesOf(details),images:Object.fromEntries(details.flatMap(d=>d.image?[[d.itemId,d.image]]:[])),...(can(u,'manageMenu')?{cooks:Object.fromEntries(s.items.map(i=>[i.id,cooksOf(inv,details)(i.id)]))}:{}),available:can(u,'sell')?available(inv):{},barcodes:Object.fromEntries([...inv.products.values()].flatMap(p=>p.barcode?[[p.barcode,p.id]]:[])),retail:[...inv.products.values()].filter(p=>p.kind==='RETAIL').map(p=>p.id),...(can(u,'viewStock')||can(u,'manageMenu')?{inventory:{products:productList(inv,s)}}:{}),...(can(u,'manageTables')?{tableQr:await tableTokens(env.DB)}:{})};
 }
 async function stockView(url:URL,s:State,u:User){
  if(!can(u,'viewStock'))return json({error:'Bạn chưa được cấp quyền xem kho'},403);
@@ -49,6 +49,7 @@ const LOCAL_HOST=/^(\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:]+\]|[a-z0-9-]+|[a-z0-9-]+\.
 const atCounter=(req:Request)=>req.headers.get('x-moc-local')==='1'&&LOCAL_HOST.test(new URL(req.url).hostname);
 /** Money is taken at the shop's own computer; elsewhere only by the owner or whoever the owner allows. */
 const mayTakeMoney=(req:Request,u:User)=>can(u,'checkout')&&(u.role==='admin'||atCounter(req)||can(u,'cashier'));
+const sizesOf=(details:Awaited<ReturnType<typeof readDetails>>)=>Object.fromEntries(details.flatMap(d=>d.sizes?.length?[[d.itemId,d.sizes]]:[]));
 const cooksOf=(inv:Inventory,details:Awaited<ReturnType<typeof readDetails>>)=>{const set=new Map(details.map(d=>[d.itemId,d.kitchen]));return (id:string)=>set.get(id)??inv.products.get(id)?.kind!=='RETAIL'};
 async function user(req:Request,s:State):Promise<User|null>{
  const u=await signedIn(req,s);if(u)return u;
@@ -75,7 +76,7 @@ export async function POST(req:Request){try{
   return json({ok:true},200,await session(u,req));
  }
  if(a.type==='login'){
-  const u=s.users.find(u=>u.active&&u.username===a.username);if(!u||typeof a.password!=='string'||a.password.length>100||await hash(a.password,u.salt)!==u.hash)return json({error:'Tên đăng nhập hoặc mật khẩu không đúng'},401);
+  const u=s.users.find(u=>u.active&&u.username===loginName(a.username));if(!u||typeof a.password!=='string'||a.password.length>100||await hash(a.password,u.salt)!==u.hash)return json({error:'Tên đăng nhập hoặc mật khẩu không đúng'},401);
   return json({ok:true},200,await session(u,req));
  }
  const u=await user(req,s);if(!u)return json({error:'Phiên đăng nhập đã hết. Hãy đăng nhập lại.'},401);
@@ -93,7 +94,7 @@ export async function POST(req:Request){try{
  let plan:Plan|undefined,extra:any[]=[],scanned='';
  if(a.type==='user'){
   if(u.role!=='admin')return json({error:'Chỉ chủ quán được quản lý tài khoản'},403);
-  const x=a.user;if(!x||!String(x.name).trim()||!/^[a-z0-9_.-]{3,30}$/.test(x.username))throw Error('Tên đăng nhập chỉ gồm chữ thường, số, dấu chấm hoặc gạch; dài 3–30 ký tự');
+  const x=a.user;if(!x||!String(x.name??'').trim())throw Error('Nhập tên người dùng');x.username=loginName(x.username);if(x.username.length<3)throw Error('Tên đăng nhập cần ít nhất 3 chữ hoặc số');
   const old=s.users.find(z=>z.id===x.id);if(old?.id===u.id&&x.password)throw Error('Đổi mật khẩu của mình tại mục Đổi mật khẩu, cần xác nhận mật khẩu hiện tại');if(s.users.some(z=>z.username===x.username&&z.id!==x.id))throw Error('Tên đăng nhập đã có');
   if(old?.id===u.id&&(!x.active||x.role!=='admin'))throw Error('Không thể vô hiệu hóa tài khoản đang dùng');
   let salt=old?.salt||crypto.randomUUID(),h=old?.hash||'';if(x.password){if(x.password.length<8||x.password.length>100)throw Error('Mật khẩu cần 8–100 ký tự');h=await hash(x.password,salt)}if(!h)throw Error('Nhập mật khẩu');
@@ -124,13 +125,18 @@ export async function POST(req:Request){try{
     let who=u;
     if(a.type==='checkout'&&a.approval){
      // Selling on credit at the counter: someone with that right enters their password for this one bill.
-     const {username,password}=a.approval,by=s.users.find(x=>x.active&&x.username===username);if(!by||typeof password!=='string'||password.length>100||await hash(password,by.salt)!==by.hash)throw Error('Tên đăng nhập hoặc mật khẩu không đúng');
+     const {username,password}=a.approval,by=s.users.find(x=>x.active&&x.username===loginName(username));if(!by||typeof password!=='string'||password.length>100||await hash(password,by.salt)!==by.hash)throw Error('Tên đăng nhập hoặc mật khẩu không đúng');
      if(!can(by,'allowDebt'))throw Error(by.name+' chưa được cấp quyền cho khách nợ');who={...u,name:u.name+' ('+by.name+' duyệt nợ)',permissions:{...normalizePermissions(u.permissions),allowDebt:true}};
     }
     const before=s.settings.kitchen?.on&&['order','cancel'].includes(a.type)?structuredClone(s.orders.find(o=>o.id===(a.orderId??a.order?.id))):undefined;
-    if(a.type==='item'&&typeof a.kitchen==='boolean')a.item={...a.item,id:a.item?.id||crypto.randomUUID()};
-    s=apply(s,a,who,now);
-    if(a.type==='item'&&typeof a.kitchen==='boolean')extra=[detailStatement(env.DB,a.item.id,{kitchen:a.kitchen})];
+    const details:{kitchen?:boolean;sizes?:Size[]}={};
+    if(a.type==='item'){
+     if(typeof a.kitchen==='boolean')details.kitchen=a.kitchen;
+     if(a.sizes!==undefined){details.sizes=a.item?.category==='Topping'||a.stock?.kind==='RETAIL'?[]:cleanSizes(a.sizes);if(details.sizes.length)a.item={...a.item,price:details.sizes[0].price}}
+     if(Object.keys(details).length)a.item={...a.item,id:a.item?.id||crypto.randomUUID()};
+    }
+    s=apply(s,a,who,now,a.type==='order'?sizesOf(await readDetails(env.DB)):{});
+    if(Object.keys(details).length)extra=[detailStatement(env.DB,a.item.id,details)];
     if(a.type==='printers'&&!s.settings.kitchen.on)extra=[dismissPending(env.DB)];
     if(s.settings.kitchen?.on&&['order','cancel'].includes(a.type)){
      const o=s.orders.find(o=>o.id===(a.orderId??a.order.id))||s.orders.at(-1)!,cooks=cooksOf(await readInventory(env.DB),await readDetails(env.DB));
@@ -146,7 +152,7 @@ export async function POST(req:Request){try{
  return json({state:await view(s,u,req),revision:rev+1,tag,...(scanned?{tableId:scanned}:{})});
  }catch(e:any){return json({error:e.message||'Không thể thực hiện thao tác'},400)}}
 
-export {isThisMachine} from '../../../lib/local';
+export {isThisMachine} from '../../../lib/local';export {serverCertificate} from '../../../local/certificates';
 export async function authorizeAdmin(req:Request){const {s}=await read();const u=await user(req,s);return !!u&&u.role==='admin'}
 export async function hasOpenOrders(){const {s}=await read();return s.orders.some(o=>o.status==='open')}
 

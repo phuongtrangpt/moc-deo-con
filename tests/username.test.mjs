@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {loginName} from '../lib/username.ts';import {defaultPermissions} from '../lib/permissions.ts';import {VERSION} from '../lib/version.ts';import {launch,legacyData,PASSWORD} from './helpers.mjs';
+for(const [typed,saved] of [['Hoa','hoa'],['Nhân viên 1','nhanvien1'],['Đặng Thị Hoà','dangthihoa'],['staff-a','staff-a'],[' an.nv_2 ','an.nv_2'],['@!','']])assert.equal(loginName(typed),saved);
+const dir=mkdtempSync(join(tmpdir(),'moc-user-')),port='18471';legacyData(join(dir,'data'));const p=launch(process.execPath,['outputs/Moc_Deo_Con_v'+VERSION+'/server.mjs'],{PORT:port,MOC_DATA_DIR:join(dir,'data')});
+try{await p.until(/SO QUAN v/);const call=async(b,k='')=>{const r=await fetch('http://127.0.0.1:'+port+'/api/data',{method:'POST',headers:{Cookie:k,'Content-Type':'application/json'},body:JSON.stringify(b)});return {status:r.status,cookie:r.headers.get('set-cookie')?.split(';')[0],...await r.json()}};
+ const own=(await call({type:'login',username:'Admin ',password:PASSWORD})).cookie;assert(own,'A capital letter from a phone keyboard still signs in');
+ const user=(username,name='Hoà')=>call({type:'user',user:{name,username,password:'StaffOnly-1',role:'staff',active:true,permissions:defaultPermissions()}},own);
+ let r=await user('Nhân Viên');assert.equal(r.status,200,r.error);assert(r.state.users.some(u=>u.username==='nhanvien'));
+ assert.equal((await call({type:'login',username:'Nhân viên',password:'StaffOnly-1'})).status,200);assert.equal((await call({type:'login',username:'nhanvien',password:'wrong-one'})).status,401);
+ assert.match((await user('nhanvien')).error,/đã có/);assert.match((await user('a!')).error,/ít nhất 3/);assert.match((await user('hople','')).error,/Nhập tên/);
+ console.log('PASS: sign-in names accept capitals, accents and spaces, still unique')}finally{await p.stop();rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

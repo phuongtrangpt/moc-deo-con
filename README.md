@@ -2,7 +2,14 @@
 
 Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Windows hoặc Linux/Pi, điện thoại và tablet cùng truy cập bằng trình duyệt.
 
-## Mới trong v0.7.0
+## Mới trong v0.8.0
+
+- **Quét mã bằng camera trực tiếp** trên điện thoại: QR bàn và mã vạch hàng (mã vạch: chỉ Android).
+- **HTTPS nội bộ** cổng 8443, bật sẵn. Cài chứng chỉ cho điện thoại tại Quản trị → Thông tin quán → Máy chủ của quán.
+- Món có nhiều cỡ, giá riêng từng cỡ. Điện thoại xác nhận cỡ và số lượng trước khi thêm món.
+- Chữ và nút to hơn 30%; bill và tem in không đổi.
+
+## Từ v0.7.0
 
 - **Quầy thu ngân:** nhiều bàn chờ cùng lúc, phiếu tạm tính có mã vạch, quét phiếu để chốt đơn.
 - **Điện thoại phục vụ:** quét QR mở bàn, gọi món, gửi bếp, báo thanh toán.
@@ -56,7 +63,7 @@ Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Window
 2. **Windows:** đặt `MocDeoCon.exe` vào thư mục cố định (ví dụ `D:\MocDeoCon`) rồi bấm đúp. Lần đầu chọn **Yes** để tạo quán mới. Tệp chưa ký số nên SmartScreen có thể hỏi: chọn *More info → Run anyway*.
 3. **Linux/Pi:** cài [Node.js 24](https://nodejs.org), giải nén ZIP và chạy `node bootstrap.mjs`.
 4. Mở `http://localhost:8099`, tự đặt mật khẩu cho `admin`.
-5. Điện thoại/tablet cùng mạng mở địa chỉ ghi trong **Quản trị → Máy chủ của quán**, cổng 8099.
+5. Điện thoại/tablet cùng mạng mở địa chỉ ghi trong **Quản trị → Máy chủ của quán**: cổng 8443 (https, quét được bằng camera) hoặc 8099 (http).
 6. Quản trị: nhập món, bàn, tài khoản MB, tên chủ tài khoản và thêm nhân viên.
 
 Không có mật khẩu mặc định. Máy chủ phải luôn bật trong giờ bán hàng. Dữ liệu SQLite nằm trong `data`; không xóa hoặc ghi đè thư mục này.
@@ -90,4 +97,4 @@ Kho mã này chứa bộ chạy local; cấu hình triển khai cloud riêng kh�
 
 ## Phạm vi
 
-Chưa có giá vốn, tự đối soát ngân hàng, hoàn tiền hoặc ảnh hóa đơn. Chênh lệch thu chi không phải lợi nhuận theo giá vốn. QR ảnh cần Internet. In qua trình duyệt trên Windows cắm USB; chưa có agent in thẳng từ điện thoại ra USB. Chưa thử trên máy in và Pi 3 thật. Chỉ dùng HTTP trong LAN tin cậy; truy cập từ xa cần HTTPS/VPN.
+Chưa có giá vốn, tự đối soát ngân hàng, hoàn tiền hoặc ảnh hóa đơn. Chênh lệch thu chi không phải lợi nhuận theo giá vốn. QR ảnh cần Internet. In qua trình duyệt trên Windows cắm USB; chưa có agent in thẳng từ điện thoại ra USB. Chưa thử trên máy in và Pi 3 thật. HTTP và HTTPS nội bộ chỉ dùng trong LAN tin cậy; truy cập từ xa cần VPN. Giữ kín thư mục `data/certs`.
