@@ -63,6 +63,15 @@ The layout looks like Next.js on Cloudflare (`app/page.tsx`, `app/api/data/route
 - The code printed on a table is a random token in the SQL table `table_qr` (`db/tables.ts`). `scanTable` in `route.ts` turns it into `openTable` or `joinTable`, and only for a signed-in user, never for `counterUser()`. Tokens are sent only to users with `manageTables`.
 - Phones use plain http on the LAN, where browsers give no live camera, so `components/table-qr.tsx` decodes a photo; the camera app can also open `/scan?table=<token>`.
 
+### Paying, devices and printing
+
+- An unpaid order stays `status: 'open'`; `order.billing` says whether it waits for the cashier or has a provisional bill. Changing it must not bump `version`, or a phone editing the same order would be refused. `prints`/`printSign` count provisional bills with different content; the bill's barcode (`billBarcode`, EAN-13 starting with `29`) carries that count so an outdated sheet is recognised.
+- `route.ts` decides from the connection whether a request comes from the counter computer. `checkout`, `printBill` and `debt` need that, an admin, or the `cashier` permission. `viaQr` and `atCounter` on an action are set by the server; values from the client are removed.
+- The page has two dialog layers: `modal` for forms and `pay` above it for checkout and bills, so scanning a bill never destroys a half-filled form. Unsaved orders are kept per table in `parked`.
+- Clients poll with `?tag=`; `stampOf()` must cover everything `view()` returns that can change without a new `revision` (print jobs, `item_details`).
+- Kitchen tickets: `lib/kitchen.ts` compares lines with `line.sent`, `print_jobs` rows are saved in the same batch as the order, and `local/kitchen-printer.ts` sends them over TCP as pictures drawn by `lib/escpos.ts` with the generated `lib/kitchen-font.ts` (`local/make-kitchen-font.mjs`).
+- Item pictures are files in `data/uploads/items`; the name and the kitchen flag are in `item_details`, not on the item.
+
 ### Migrations
 
 `db/schema.ts` is the Drizzle schema; `drizzle/` SQL and `drizzle/meta/` are both committed. The build embeds them in `api.mjs`, and `local/migrate.ts` applies them at startup: it marks `0000` as done for pre-0.3.0 databases, makes a verified backup, then runs everything pending in one transaction. Never edit a released migration (its hash is checked), and keep migrations additive so that older versions still work after a rollback.

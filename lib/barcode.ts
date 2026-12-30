@@ -17,3 +17,10 @@ export function ean13Bars(code:string){
  const left=[...code.slice(1,7)].map((d,i)=>PARITY[Number(code[0])][i]==='L'?L[Number(d)]:[...invert(L[Number(d)])].reverse().join('')).join('');
  return '101'+left+'01010'+[...code.slice(7)].map(d=>invert(L[Number(d)])).join('')+'101';
 }
+/**
+ * Barcode of a provisional bill: digits only, because a Vietnamese keyboard (Telex) rewrites letters that a scanner types.
+ * 29 + order number + how many times the bill changed, so an outdated sheet is recognised.
+ */
+const BILL='29';
+export function billBarcode(o:{code:string;prints?:number}){const body=BILL+o.code.replace(/\D/g,'').slice(-7).padStart(7,'0')+String((o.prints||0)%1000).padStart(3,'0');return body+eanCheck(body)}
+export function readBill(text:string){const c=text.trim();return c.startsWith(BILL)&&isEan13(c)?{code:'HD'+String(Number(c.slice(2,9))).padStart(6,'0'),prints:Number(c.slice(9,12))}:null}

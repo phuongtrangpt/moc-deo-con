@@ -168,3 +168,32 @@ CẬP NHẬT v0.6.0 — QR Ở BÀN, GỘP VÀ TÁCH BÀN
 - Mở nhầm bàn, chưa gọi món: mở đơn → Trả bàn trống.
 - Mất tem hoặc nghi bị chụp lại: In tem QR → chọn bàn → Đổi mã mới, rồi in và dán lại.
 - Khách quét mã không mở được bàn. Mã chỉ dùng được sau khi nhân viên đăng nhập.
+
+CẬP NHẬT v0.7.0 — QUẦY THU NGÂN, BÁN LẺ VÀ MÁY IN BẾP
+LÀM NGAY SAU KHI CẬP NHẬT
+- Quản trị → Máy in: khổ giấy mặc định là 80 mm. Máy in 58 mm thì chọn lại 58 mm.
+- Trong Windows, đặt khổ giấy của máy in bill đúng cuộn đang dùng (80 mm hoặc 58 mm).
+Tại quầy (máy tính)
+- Bàn & thu ngân: bàn xếp theo Chờ thanh toán (cam), Đã in tạm tính (xanh dương), Đang phục vụ.
+- In tạm tính: khách kiểm tra và quét QR. Bàn vẫn mở, chưa trừ kho, chưa tính doanh thu.
+- Khách trả tiền: quét mã vạch trên phiếu, chọn hình thức, nhấn F9 để thu tiền và in hóa đơn.
+- Không cần phiếu nháp: bấm "Thanh toán luôn & In bill".
+- Bàn gọi thêm món sau khi in: phiếu cũ hết hiệu lực, quét vào sẽ được nhắc in lại.
+- Ghi nợ: chọn khách cho đơn, rồi nhập mật khẩu người được phép cho nợ.
+- Bán lẻ: quét hàng, nhập tiền khách đưa, nhấn F9.
+- In không hiện hộp thoại: tạo lối tắt mở Chrome với
+  chrome.exe --kiosk-printing --user-data-dir="%LOCALAPPDATA%\MocDeoCon-Quay" http://localhost:8099
+  và đặt máy in bill làm máy in mặc định của Windows.
+Trên điện thoại
+- Quét QR mở bàn → chọn món → Gửi bếp → Báo thanh toán. Điện thoại không thu tiền, không in.
+- Máy thu ngân thứ hai: Quản trị → Tài khoản → bật "Thu ngân trên máy khác".
+Máy in bếp (máy in nhiệt có cổng mạng LAN)
+- Đặt IP cố định cho máy in, vào Quản trị → Máy in, nhập IP, cổng 9100, lưu rồi bấm In thử phiếu bếp.
+- Chỉ in món mới; bớt hoặc xóa món đã gửi thì in [HỦY MÓN], đổi ghi chú thì in [SỬA MÓN].
+- Món chế biến mặc định có in, hàng bán lẻ thì không. Đổi từng món tại Thực đơn & topping.
+- Máy in tắt hoặc hết giấy: màn hình báo đỏ, phiếu tự in lại trong 30 phút, sau đó cần bấm In lại.
+- Phiếu ghi "IN LẠI, có thể đã ra phiếu trước đó": kiểm tra kẻo làm trùng món.
+Bắt buộc quét QR mở bàn
+- Dán tem QR lên mọi bàn trước, rồi bật tại Quản trị → Bàn ăn. Chủ quán vẫn mở tay được.
+Ảnh món
+- Quản trị → Thực đơn & topping → Chỉnh sửa → Chụp / chọn ảnh. Ảnh nằm trong data\uploads\items.

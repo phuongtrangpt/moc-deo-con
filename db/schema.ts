@@ -69,3 +69,25 @@ export const tableQr = sqliteTable('table_qr', {
   token: text('token').notNull().unique(),
   at: text('at').notNull(),
 });
+/** Extra menu settings, kept apart from the item because versions up to 0.2.2 drop fields they do not know. */
+export const itemDetails = sqliteTable('item_details', {
+  itemId: text('item_id').primaryKey(),
+  /** File name in data/uploads/items. */
+  image: text('image'),
+  /** null: decided by the kind of item. */
+  kitchen: integer('kitchen', { mode: 'boolean' }),
+  updated: text('updated').notNull(),
+});
+/** Kitchen tickets, saved together with the order so that none is lost while the printer is off. */
+export const printJobs = sqliteTable('print_jobs', {
+  id: text('id').primaryKey(),
+  orderId: text('order_id').notNull().default(''),
+  ticket: text('ticket', { mode: 'json' }).$type<import('../lib/kitchen').Ticket>().notNull(),
+  status: text('status', { enum: ['PENDING', 'PRINTED', 'FAILED', 'DISMISSED'] }).notNull(),
+  /** Sending broke off half-way, so the paper may already be out. */
+  doubt: integer('doubt', { mode: 'boolean' }).notNull().default(false),
+  error: text('error').notNull().default(''),
+  at: text('at').notNull(),
+  queued: text('queued').notNull(),
+  updated: text('updated').notNull(),
+}, t => [index('print_jobs_status_idx').on(t.status, t.at)]);

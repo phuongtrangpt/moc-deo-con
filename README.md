@@ -2,6 +2,12 @@
 
 Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Windows hoặc Linux/Pi, điện thoại và tablet cùng truy cập bằng trình duyệt.
 
+## Mới trong v0.7.0
+
+- **Quầy thu ngân:** nhiều bàn chờ cùng lúc, phiếu tạm tính có mã vạch, quét phiếu để chốt đơn.
+- **Điện thoại phục vụ:** quét QR mở bàn, gọi món, gửi bếp, báo thanh toán.
+- **Bán lẻ** kiểu siêu thị, **phiếu bếp** qua máy in LAN, **ảnh món**, khổ giấy 80 mm hoặc 58 mm.
+
 ## Mới trong v0.6.0
 
 - **QR ở bàn:** nhân viên quét để mở bàn, gọi món, gộp bàn. In tem 58 mm tại Quản trị → Bàn ăn.
@@ -46,7 +52,7 @@ Phần mềm bán hàng cho quán ăn gia đình, chạy trên một máy Window
 
 ## Cài đặt nhanh
 
-1. Tải bản mới nhất ở [Releases](https://github.com/phuongtrangpt/moc-deo-con/releases/latest).
+1. Windows: **[tải MocDeoCon.exe bản mới nhất](https://github.com/phuongtrangpt/moc-deo-con/releases/latest/download/MocDeoCon.exe)**. Linux/Pi: tải tệp ZIP ở [Releases](https://github.com/phuongtrangpt/moc-deo-con/releases/latest).
 2. **Windows:** đặt `MocDeoCon.exe` vào thư mục cố định (ví dụ `D:\MocDeoCon`) rồi bấm đúp. Lần đầu chọn **Yes** để tạo quán mới. Tệp chưa ký số nên SmartScreen có thể hỏi: chọn *More info → Run anyway*.
 3. **Linux/Pi:** cài [Node.js 24](https://nodejs.org), giải nén ZIP và chạy `node bootstrap.mjs`.
 4. Mở `http://localhost:8099`, tự đặt mật khẩu cho `admin`.

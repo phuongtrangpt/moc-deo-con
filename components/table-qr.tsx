@@ -1,5 +1,5 @@
 'use client';
-import {useRef,useState} from 'react';import {Camera,Printer,Minus,Plus,RefreshCw} from 'lucide-react';import jsQR from 'jsqr';import qrcode from 'qrcode-generator';
+import {useRef,useState} from 'react';import {Camera,Printer,Minus,Plus,RefreshCw} from 'lucide-react';import jsQR from 'jsqr';import {QrCode} from './print';
 import {orderAt,sum,tableIds,type Line,type Order} from '../lib/domain';
 const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+' ₫';
 /** Stickers hold a link; only the code in it matters, so they keep working in the app after the address changes. */
@@ -25,18 +25,13 @@ export function ScanTable({joining,busy,onToken}:any){
   {error&&<div className="error">{error}</div>}
   <p className="muted">Có thể dùng luôn ứng dụng Camera của điện thoại để quét{joining?' trong 3 phút tới':''}, hoặc máy quét USB loại đọc được QR.</p></>;
 }
-export function QrCode({text}:{text:string}){
- const qr=qrcode(0,'M');qr.addData(text);qr.make();const n=qr.getModuleCount(),total=n+8;let path='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))path+='M'+(x+4)+' '+(y+4)+'h1v1h-1z';
- // Whole printer dots per module (8 dots/mm on a 203 dpi printer), at most 44 mm wide.
- const mm=Math.floor(352/total)*total/8;return <svg className="table-qr" style={{width:mm+'mm',height:mm+'mm'}} viewBox={`0 0 ${total} ${total}`} shapeRendering="crispEdges" role="img" aria-label="Mã QR bàn"><rect width={total} height={total} fill="#fff"/><path d={path} fill="#000"/></svg>;
-}
-export function TableQrLabels({tables,tokens,first,urls,busy,onReset}:any){
+export function TableQrLabels({tables,tokens,first,urls,busy,onReset,paper=80}:any){
  const ready=tables.filter((t:any)=>t.active&&tokens?.[t.id]),[pick,setPick]=useState(first||''),[base,setBase]=useState(urls[0]||''),[ask,setAsk]=useState(false);const list=pick?ready.filter((t:any)=>t.id===pick):ready,address=base.trim().replace(/\/+$/,'');
  return <><h2 className="no-print">In tem QR bàn</h2><div className="no-print"><label>Bàn<select value={pick} onChange={e=>{setPick(e.target.value);setAsk(false)}}><option value="">Tất cả {ready.length} bàn</option>{ready.map((t:any)=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
    <label>Địa chỉ máy chủ của quán<input list="qr-urls" value={base} placeholder="http://192.168.1.10:8099" onChange={e=>setBase(e.target.value)}/><datalist id="qr-urls">{urls.map((u:string)=><option key={u} value={u}/>)}</datalist></label>
    <p className="muted">Nên đặt IP cố định cho máy tính trong cài đặt modem Wi-Fi. Nếu địa chỉ đổi, camera điện thoại không mở được tem cũ, nhưng nút Quét QR bàn trong phần mềm vẫn đọc được.</p></div>
-  {/^https?:\/\/[^\s/]+$/.test(address)?<div id="print-bill" className="bill labels">{list.map((t:any,i:number)=><div className={'label qr-label'+(i?' label-more':'')} key={t.id}><strong>{t.name}</strong><QrCode text={address+'/scan?table='+tokens[t.id]}/><span>Mã dành cho nhân viên</span></div>)}</div>:<div className="error no-print">Hãy nhập địa chỉ dạng http://192.168.1.10:8099</div>}
-  <button type="button" className="primary wide no-print" disabled={!list.length} onClick={()=>window.print()}><Printer size={18}/>In {list.length} tem</button>
+  {/^https?:\/\/[^\s/]+$/.test(address)?<div id="print-bill" className="bill labels">{list.map((t:any,i:number)=><div className={'label qr-label'+(i?' label-more':'')} key={t.id}><strong>{t.name}</strong><QrCode text={address+'/scan?table='+tokens[t.id]} max={paper===58?44:60} label="Mã QR bàn"/><span>Mã dành cho nhân viên</span></div>)}</div>:<div className="error no-print">Hãy nhập địa chỉ dạng http://192.168.1.10:8099</div>}
+  <button type="button" className="primary wide no-print" disabled={!list.length} onClick={()=>window.print()}><Printer size={18}/>In {list.length} tem (giấy {paper} mm)</button>
   {pick&&<div className="no-print">{ask?<div className="info-note">Tem đang dán ở bàn này sẽ không dùng được nữa.<div className="modal-actions"><button type="button" className="secondary" onClick={()=>setAsk(false)}>Không</button><button type="button" className="primary" disabled={busy} onClick={async()=>{await onReset(pick);setAsk(false)}}>Đồng ý đổi mã</button></div></div>:<button type="button" className="text-button" onClick={()=>setAsk(true)}><RefreshCw size={14}/> Đổi mã mới cho bàn này</button>}</div>}</>;
 }
 export function SplitOrder({order,tables,orders,busy,onSplit}:{order:Order;tables:any[];orders:Order[];busy:boolean;onSplit:(tableId:string,lines:{id:string;qty:number}[])=>void}){
