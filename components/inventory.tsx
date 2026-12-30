@@ -6,7 +6,7 @@ import {canonicalBarcode} from '../lib/barcode';
 import {ScanBox,useScanner} from './scanner';
 import {UnitSelect,withDefaultUnits} from './stock-fields';
 
-const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+' ₫';
+const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+'\u00a0₫';
 const num=(n:number)=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:3}).format(n||0);
 const signed=(n:number)=>(n>0?'+':'')+num(n);
 const day=(d=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);

@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';import {ArrowRightLeft,Bell,Package,Pencil,Plus,Printer,QrCode,Scissors,UtensilsCrossed,Wallet,X} from 'lucide-react';import {orderAt,sum,type DiningTable,type Order} from '../lib/domain';
-const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+' ₫';
+const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+'\u00a0₫';
 export const stateOf=(o:Order)=>o.billing?.state==='CHO_THANH_TOAN'?'wait':o.billing?.state==='DA_IN_TAM_TINH'?'printed':'serving';
 export const STATES={wait:'Chờ thanh toán',printed:'Đã in tạm tính',serving:'Đang phục vụ'} as const;
 export const minutes=(at:string)=>{const m=Math.max(0,Math.floor((Date.now()-Date.parse(at))/60000));return m<1?'vừa xong':m<60?m+' phút':Math.floor(m/60)+' giờ '+m%60+' phút'};

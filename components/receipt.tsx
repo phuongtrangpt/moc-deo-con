@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef} from 'react';import {Mountain,Printer,ArrowLeft,Check} from 'lucide-react';import {receiptPayment} from '../lib/receipt';import {sum,type Line} from '../lib/domain';import {billBarcode} from '../lib/barcode';import {Barcode} from './barcode-label';import {QrCode,paperOf,useAutoPrint} from './print';
-const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+' ₫';
+const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+'\u00a0₫';
 const date=(s:string)=>new Date(s).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
 /** A provisional bill while the order is open, the invoice once it is paid. */
 export default function ReceiptPrint({order,payments,settings,qrAmount,change=0,autoPrint=false,onPrinted,onBack,onDone}:any){

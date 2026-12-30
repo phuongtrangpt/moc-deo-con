@@ -61,7 +61,19 @@ The layout looks like Next.js on Cloudflare (`app/page.tsx`, `app/api/data/route
 
 - An open order holds its main table in `tableId` and joined ones in `tables`; use `orderAt()` / `tableIds()` instead of comparing `tableId`. `tableName` is the label of all of them, and `line.tableId` is the table that ordered the line, which a split uses.
 - The code printed on a table is a random token in the SQL table `table_qr` (`db/tables.ts`). `scanTable` in `route.ts` turns it into `openTable` or `joinTable`, and only for a signed-in user, never for `counterUser()`. Tokens are sent only to users with `manageTables`.
-- Phones use plain http on the LAN, where browsers give no live camera, so `components/table-qr.tsx` decodes a photo; the camera app can also open `/scan?table=<token>`.
+- `components/live-scan.tsx` reads codes from the camera: `BarcodeDetector` when the browser has it, otherwise jsQR (QR only, so iPhones get no product barcodes). A photo is the fallback. The camera app can also open `/scan?table=<token>`.
+
+### Sizes of a dish
+
+- `lib/sizes.ts`; stored in `item_details.sizes`, never on the item. The first size's price is copied to `item.price`, and a customer's agreed price covers that size only.
+- An order line keeps `sizeId`, `portion` (percent of the recipe) and a `name` that already includes the size, so bills and kitchen tickets need nothing extra. Another size is always a new line id, otherwise the kitchen would not be told.
+- Camera barcodes: only the framed area counts, the check digit must fit, and several looks must agree before a code is used.
+
+### HTTPS on the LAN
+
+- Browsers allow the camera only on secure pages, so `server.mjs` also listens on `PORT + 344` (8443; `MOC_HTTPS_PORT` overrides) with the same handler. A failure there must never stop http. The switch is `data/certs/https.json`, on by default.
+- `local/certificates.ts` (bundled into `api.mjs`) writes X.509 by hand because Node cannot. The root certificate is limited to private addresses and is kept forever: replacing it means reinstalling it on every phone. The server certificate is reissued when the address changes. Private keys are never served.
+- `/chung-chi` is the guide and `/chung-chi.crt` the root certificate, both without signing in. On an http page `preferSecure()` moves to https before the app starts, only if the device already trusts it. The session cookie is shared, so it cannot be `Secure`.
 
 ### Paying, devices and printing
 
@@ -70,7 +82,13 @@ The layout looks like Next.js on Cloudflare (`app/page.tsx`, `app/api/data/route
 - The page has two dialog layers: `modal` for forms and `pay` above it for checkout and bills, so scanning a bill never destroys a half-filled form. Unsaved orders are kept per table in `parked`.
 - Clients poll with `?tag=`; `stampOf()` must cover everything `view()` returns that can change without a new `revision` (print jobs, `item_details`).
 - Kitchen tickets: `lib/kitchen.ts` compares lines with `line.sent`, `print_jobs` rows are saved in the same batch as the order, and `local/kitchen-printer.ts` sends them over TCP as pictures drawn by `lib/escpos.ts` with the generated `lib/kitchen-font.ts` (`local/make-kitchen-font.mjs`).
+- Library pictures are SVGs in `lib/food-icons.ts`, stored as `icon:<key>` where a photo has its file name, and shown through `photoUrl()`. Never rename or remove a published key.
 - Item pictures are files in `data/uploads/items`; the name and the kitchen flag are in `item_details`, not on the item.
+
+### Styles
+
+- Screen sizes are in `rem` with `html{font-size:130%}`; phones (up to 700px) keep px spacing, and 701-1170px uses 110%. Media queries stay in px.
+- Anything printed (`.bill`, `.label`, `@media print`) stays in px/mm so the root size never changes the paper; the on-screen preview is enlarged with `zoom` under `@media screen`. Lucide icons are scaled by their `width` attribute at the end of `inventory.css`, except inside `.bill`; a new icon size must be added to that list.
 
 ### Migrations
 

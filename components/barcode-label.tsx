@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';import {Printer} from 'lucide-react';import {ean13Bars,isEan13} from '../lib/barcode';
-const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+' ₫';
+const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n||0)+'\u00a0₫';
 /** 113 modules wide with quiet zones; at 42,375 mm each module is exactly 3 dots on a 203 dpi printer. */
 export function Barcode({code}:{code:string}){
  const bars=ean13Bars(code);return <svg className="barcode" viewBox="0 0 113 34" preserveAspectRatio="none" shapeRendering="crispEdges" role="img" aria-label={'Mã vạch '+code}><rect width="113" height="34" fill="#fff"/>{[...bars.matchAll(/1+/g)].map(m=><rect key={m.index} x={11+m.index!} y="0" width={m[0].length} height="34" fill="#000"/>)}</svg>;
